@@ -28,7 +28,23 @@ export default withSmartUI(existingRayConfig);
 export default withSmartUI(existingRayConfig, { renderer: 'webview' });
 ```
 
-此选项只决定组件实现图，不能替代页面自身 renderer 配置。不要手动 alias 整个底层包到 `/lynx`；不要添加 generated 类型路径、复制 bridge 脚本或修改 node_modules。默认模式会收集两种组件实现，不承诺每个页面只保留一端的组件资产；正式构建仍须检查包体积。
+此选项只决定组件实现图，不能替代页面自身 renderer 配置。不要手动 alias 整个底层包到 `/lynx`；不要添加 generated 类型路径、复制 bridge 脚本或修改 node_modules。
+
+### 按页面渲染器注册组件
+
+默认（`registration: 'all'`）每个页面的 `usingComponents` 同时注册 WebView（`dist`）与 Lynx（`lynx/dist`）两套 Smart UI 组件：Lynx 页面的 bundle 会编入 WebView 版模板与样式，WebView 页面也会带上 Lynx 版组件的样式。混合构建可改为只注册本页渲染器对应的一套：
+
+```ts
+export default withSmartUI(existingRayConfig, { registration: 'page' });
+```
+
+- 判定依据是页面配置的 `renderer`，即 `SmartUIPage` 收到的同一个值：`native` 只保留 `lynx/dist`，`webview` 或未声明只保留 `dist`。页面未声明而 App 级 `renderer` 为 `native` 时无法判定，该页保留两套。
+- 只裁剪 `@tuya/miniapp-smart-ui`（含旧包名）的组件；业务和其他库的原生组件（包括 Slider 依赖的 `@ray-js/components-ty-slider`）不变。Dialog/Toast 宿主随页面渲染器保留对应的一套。
+- 实现方式是 Ray 构建插件的 `onPageConfig` 钩子；纯 WebView 构建（`renderer: 'webview'`）本来就不引入 Lynx 实现，此选项不生效。
+- 前提：页面内组件的实现必须与页面 renderer 一致。逐组件传 `renderMode`、或在页面内嵌套另一渲染器的 `SmartUIRendererContext` 时，另一套组件未注册，不能使用此选项。
+- 构建后可用 `checkSmartUIHosts(dist, { registration: 'page' })` 额外检查没有页面注册另一端的组件。
+
+此选项只决定页面注册，各页面实际产物由编译器按注册关系生成，正式构建仍须检查包体积。已知编译器行为（MiniPack 5.0.21）：只被 Lynx 页面注册的组件仍会生成 WebView 模板文件（`c-*.tpl.js`）；WebView 页面的组件不再被主包页面引用后，会复制到每个使用它的分包。
 
 ## 每页一个静态边界
 
@@ -82,6 +98,6 @@ Notify 宿主按实际使用静态挂载在边界内：
 node -e "const { checkSmartUIHosts } = require('@ray-js/smart-ui/config'); console.log(checkSmartUIHosts('dist/tuya'))"
 ```
 
-检查默认 Dialog/Toast 的主包、分包注册、渲染分支和组件文件。自定义 selector 和 Notify 按实际场景另外核验。分别构建纯 WebView 与混合模式，检查最终页面 renderer、组件路径及包体积；通过业务已有类型、配置和 ESLint 门禁。
+检查默认 Dialog/Toast 的主包、分包注册、渲染分支和组件文件。使用 `registration: 'page'` 时传第二个参数 `{ registration: 'page' }`，同时检查各页面没有注册另一端的组件。自定义 selector 和 Notify 按实际场景另外核验。分别构建纯 WebView 与混合模式，检查最终页面 renderer、组件路径及包体积；通过业务已有类型、配置和 ESLint 门禁。
 
 真机覆盖 Popup/Picker、Switch、Slider 拖动取消、Toast/Dialog 回调、跨页面实例归属、隐藏返回/卸载重进、目标平台和主题、大屏，以及播放器/地图上的遮挡和触摸恢复。源码测试与构建不替代真机验收。
