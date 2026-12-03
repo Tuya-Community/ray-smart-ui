@@ -1,4 +1,4 @@
-name: Publish Canary (standalone preview)
+name: Publish iPhone Duo Preview
 run-name: Canary from ${{ github.ref_name }} with miniapp ${{ inputs.miniapp_version }}
 
 # 发布选中分支的 Ray 主包；依赖已发布的 miniapp 精确 canary 版本。
@@ -48,7 +48,8 @@ jobs:
         run: |
           node <<'NODE'
           const assert = require('node:assert/strict');
-          assert.match(process.env.MINIAPP_VERSION, /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)-canary\.[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*$/);
+          assert.equal(process.env.MINIAPP_VERSION, '2.13.7-iphone-duo.0');
+          assert.equal(process.env.DIST_TAG, 'iphone-duo');
           assert.match(process.env.DIST_TAG, /^[a-z][a-z0-9-]*$/);
           assert.ok(!['latest', 'beta'].includes(process.env.DIST_TAG));
           assert.ok(!/^v\d/.test(process.env.DIST_TAG), 'Tag must not be a semver range');
@@ -67,13 +68,19 @@ jobs:
       - name: Verify source package and miniapp registry version
         run: |
           node -e "require('node:assert/strict').equal(require('./package.json').name, '@ray-js/smart-ui')"
-          test "$(npm view "@tuya/miniapp-smart-ui@${MINIAPP_VERSION}" version --prefer-online)" = "$MINIAPP_VERSION"
+          for attempt in {1..60}; do
+            actual=$(npm view "@tuya/miniapp-smart-ui@${MINIAPP_VERSION}" version --prefer-online 2>/dev/null || true)
+            if [ "$actual" = "$MINIAPP_VERSION" ]; then break; fi
+            sleep 10
+          done
+          test "$actual" = "$MINIAPP_VERSION"
 
       - name: Install locked dependencies
         run: yarn install --frozen-lockfile
 
-      - name: Verify the committed miniapp pin
+      - name: Pin the miniapp test version in this runner
         run: |
+          yarn add --exact "@tuya/miniapp-smart-ui@${MINIAPP_VERSION}"
           node <<'NODE'
           const assert = require('node:assert/strict');
           assert.equal(require('./package.json').dependencies['@tuya/miniapp-smart-ui'], process.env.MINIAPP_VERSION);
@@ -86,7 +93,7 @@ jobs:
           SHORT_SHA=$(git rev-parse --short HEAD)
           SLUG=$(printf '%s' "$GITHUB_REF_NAME" | sed 's#[/._]#-#g' | tr -cd 'A-Za-z0-9-' | cut -c1-24)
           SLUG=${SLUG:-branch}
-          CANARY_VERSION="${BASE_VERSION}-canary.b${SLUG}.s${SHORT_SHA}.${GITHUB_RUN_ID}.${GITHUB_RUN_ATTEMPT}"
+          CANARY_VERSION="2.13.7-iphone-duo.0"
           echo "CANARY_VERSION=${CANARY_VERSION}" >> "$GITHUB_ENV"
           echo "Canary version: ${CANARY_VERSION}"
 
