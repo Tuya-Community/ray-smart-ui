@@ -33,15 +33,72 @@ function namedImportsPlugin(entryRoot) {
   };
 }
 
+const REGISTRATION_PLUGIN = 'smart-ui-page-registration';
+// Matches the SDK under its current and legacy package names, wherever it is installed.
+const SDK_COMPONENT =
+  /(?:^|\/)(?:@tuya\/miniapp-smart-ui|@tuya-miniapp\/smart-ui)\/(lynx\/)?dist\//;
+
+/** Renderer tree of a registered Smart UI SDK component, or undefined for other components. */
+function smartUIComponentRenderer(request) {
+  const match = typeof request === 'string' && SDK_COMPONENT.exec(request);
+  if (!match) return undefined;
+  return match[1] ? 'native' : 'webview';
+}
+
+/**
+ * Ray build plugin: keep only the Smart UI implementation that matches each page's
+ * own `renderer`, the same value SmartUIPage receives at runtime. Pages whose renderer
+ * cannot be determined keep both: no page value while the app default is native, or
+ * unknown (independent subpackages and functional pages are built without onAppConfig).
+ */
+function pageRegistrationPlugin() {
+  let appConfigSeen = false;
+  let appRenderer;
+  return {
+    name: REGISTRATION_PLUGIN,
+    onAppConfig({ config }) {
+      appConfigSeen = true;
+      appRenderer = config && config.renderer;
+      return config;
+    },
+    onPageConfig({ config }) {
+      const using = config && config.usingComponents;
+      if (!using) return config;
+      let renderer = config.renderer;
+      if (renderer !== 'native' && renderer !== 'webview') {
+        if (!appConfigSeen || appRenderer === 'native') return config;
+        renderer = 'webview';
+      }
+      const usingComponents = Object.fromEntries(
+        Object.entries(using).filter(([, request]) => {
+          const tree = smartUIComponentRenderer(request);
+          return !tree || tree === renderer;
+        })
+      );
+      return { ...config, usingComponents };
+    },
+  };
+}
+
 /** Preserve the consumer's config and hooks; do not generate or patch sources. */
 function withSmartUI(config = {}, options = {}) {
   const mode = options.renderer || 'mixed';
   if (!['mixed', 'webview'].includes(mode)) throw new Error(`Unsupported Smart UI build renderer: ${mode}`);
+  const registration = options.registration || 'all';
+  if (!['all', 'page'].includes(registration)) {
+    throw new Error(`Unsupported Smart UI registration: ${registration}`);
+  }
   const entryRoot = mode === 'webview' ? path.join(__dirname, 'webview') : __dirname;
   const sdkRoot = path.dirname(require.resolve('@tuya/miniapp-smart-ui/package.json'));
   const previous = config.esbuildConfig;
+  const plugins = (config.plugins || []).filter(
+    plugin => !plugin || plugin.name !== REGISTRATION_PLUGIN
+  );
+  // A WebView-only build never imports the Lynx tree, so there is nothing to scope.
+  if (mode === 'mixed' && registration === 'page') plugins.push(pageRegistrationPlugin());
   return {
     ...config,
+    ...(config.plugins || plugins.length ? { plugins } : {}),
     importTransformer: [...(config.importTransformer || []).filter(value => value.libraryName !== '@ray-js/smart-ui'), SmartUIAutoImport],
     resolveAlias: {
       ...(config.resolveAlias || {}),
@@ -57,18 +114,39 @@ function withSmartUI(config = {}, options = {}) {
     },
   };
 }
-function checkSmartUIHosts(dist) {
+function checkSmartUIHosts(dist, options = {}) {
   const app = JSON.parse(fs.readFileSync(path.join(dist, 'app.json'), 'utf8'));
   const pages = [
     ...(app.pages || []),
     ...(app.subPackages || []).flatMap(pkg => pkg.pages.map(page => `${pkg.root}/${page}`)),
   ];
+  // Independent subpackages are built without the app config, as in pageRegistrationPlugin.
+  const independent = new Set(
+    (app.subPackages || [])
+      .filter(pkg => pkg.independent)
+      .flatMap(pkg => pkg.pages.map(page => `${pkg.root}/${page}`))
+  );
   assert.ok(pages.length, 'No built pages found');
   const hosts = require('./page-hosts.json');
   for (const route of pages) {
     const config = JSON.parse(fs.readFileSync(path.join(dist, `${route}.json`), 'utf8'));
     const native = config.renderer === 'native';
     const components = Object.values(config.usingComponents || {});
+    const scoped =
+      config.renderer === 'native' ||
+      config.renderer === 'webview' ||
+      (app.renderer !== 'native' && !independent.has(route));
+    if (options.registration === 'page' && scoped) {
+      const foreign = components.find(value => {
+        const tree = smartUIComponentRenderer(value);
+        return tree && (tree === 'native') !== native;
+      });
+      const kind = native ? 'Lynx' : 'WebView';
+      assert.ok(
+        !foreign,
+        `${route}: ${kind} page registers the other renderer's component: ${foreign}`
+      );
+    }
     for (const host of hosts) {
       const entry = components.find(
         value => value.endsWith(`/dist/${host}/index`) && value.includes('/lynx/') === native

@@ -61,3 +61,49 @@ test('rejects a registered host whose component artifact was not emitted', () =>
     assert.throws(() => checkSmartUIHosts(dist), /dialog component file is missing/);
   });
 });
+
+test('page registration check rejects a component registered for the other renderer', () => {
+  fixture(({ dist, home, other, write }) => {
+    const sdk = native => `/_npm/@tuya/miniapp-smart-ui/${native ? 'lynx/' : ''}dist/popup/index`;
+    write('pages/home/index.json', {
+      ...home,
+      usingComponents: { ...home.usingComponents, 'popup-index': sdk(true) },
+    });
+    write('pet/fence/index.json', {
+      ...other,
+      usingComponents: { ...other.usingComponents, 'popup-index': sdk(false) },
+    });
+    assert.equal(checkSmartUIHosts(dist, { registration: 'page' }), 2);
+    write('pages/home/index.json', {
+      ...home,
+      usingComponents: { ...home.usingComponents, 'popup-index-web': sdk(false) },
+    });
+    assert.equal(checkSmartUIHosts(dist), 2);
+    assert.throws(
+      () => checkSmartUIHosts(dist, { registration: 'page' }),
+      /pages\/home\/index: Lynx page registers the other renderer's component: \/_npm\/@tuya\/miniapp-smart-ui\/dist\/popup\/index/
+    );
+  });
+});
+
+test('page registration check skips undeclared pages of independent subpackages', () => {
+  fixture(({ dist, other, write }) => {
+    const both = {
+      ...other,
+      usingComponents: {
+        ...other.usingComponents,
+        'popup-index-lynx': '/_npm/@tuya/miniapp-smart-ui/lynx/dist/popup/index',
+      },
+    };
+    write('pet/fence/index.json', both);
+    assert.throws(
+      () => checkSmartUIHosts(dist, { registration: 'page' }),
+      /pet\/fence\/index: WebView page registers the other renderer's component/
+    );
+    write('app.json', {
+      pages: ['pages/home/index'],
+      subPackages: [{ root: 'pet', independent: true, pages: ['fence/index'] }],
+    });
+    assert.equal(checkSmartUIHosts(dist, { registration: 'page' }), 2);
+  });
+});
