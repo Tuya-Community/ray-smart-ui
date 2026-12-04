@@ -1,0 +1,12 @@
+{
+  "name": "@ray-js/smart-ui",
+  "version": "2.13.7-lynx.5",
+  "filename": "ray-js-smart-ui-2.13.7-lynx.5.tgz",
+  "integrity": "sha512-UpfDutoIHN01mrbIfKDd/0pp2L+0T1J2gyhEFlD/5aTRNSdIrKSwx8O7SpIR2i76qiM/aNd1RlFAiB1gy5EDxw==",
+  "shasum": "bb913ff72938fe75700f973227310f03508ba790",
+  "sha256": "deebf881d4d2024fdeb7fc887dd59ba3d7872249d5ed42b0482493f05e244b82",
+  "sourceCommit": "f86e712168d2f188ed679b6b8d99ab688e130fa7",
+  "upstreamSourceCommit": "a0be6284ec16b02d9a44fb21448f10c0b65278e3",
+  "miniappVersion": "2.13.7-lynx.1",
+  "validation": "ES and CJS build with explicit installed WeChat ambient types, 21 regression tests, package entry and pinned dependency verification passed"
+}
