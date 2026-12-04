@@ -85,3 +85,25 @@ test('page registration check rejects a component registered for the other rende
     );
   });
 });
+
+test('page registration check skips undeclared pages of independent subpackages', () => {
+  fixture(({ dist, other, write }) => {
+    const both = {
+      ...other,
+      usingComponents: {
+        ...other.usingComponents,
+        'popup-index-lynx': '/_npm/@tuya/miniapp-smart-ui/lynx/dist/popup/index',
+      },
+    };
+    write('pet/fence/index.json', both);
+    assert.throws(
+      () => checkSmartUIHosts(dist, { registration: 'page' }),
+      /pet\/fence\/index: WebView page registers the other renderer's component/
+    );
+    write('app.json', {
+      pages: ['pages/home/index'],
+      subPackages: [{ root: 'pet', independent: true, pages: ['fence/index'] }],
+    });
+    assert.equal(checkSmartUIHosts(dist, { registration: 'page' }), 2);
+  });
+});

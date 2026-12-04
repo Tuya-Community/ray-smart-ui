@@ -38,7 +38,7 @@ export default withSmartUI(existingRayConfig, { renderer: 'webview' });
 export default withSmartUI(existingRayConfig, { registration: 'page' });
 ```
 
-- 判定依据是页面配置的 `renderer`，即 `SmartUIPage` 收到的同一个值：`native` 只保留 `lynx/dist`，`webview` 或未声明只保留 `dist`。页面未声明而 App 级 `renderer` 为 `native` 时无法判定，该页保留两套。
+- 判定依据是页面配置的 `renderer`，即 `SmartUIPage` 收到的同一个值：`native` 只保留 `lynx/dist`，`webview` 只保留 `dist`。页面未声明时按 App 级 `renderer` 判定：App 级未设置或为 `webview` 时只保留 `dist`；App 级为 `native`，或构建时拿不到 App 级配置（独立分包、`functionalRoot` 功能页）时无法判定，该页保留两套。这些页面需要裁剪时显式声明 `renderer`。
 - 只裁剪 `@tuya/miniapp-smart-ui`（含旧包名）的组件；业务和其他库的原生组件（包括 Slider 依赖的 `@ray-js/components-ty-slider`）不变。Dialog/Toast 宿主随页面渲染器保留对应的一套。
 - 实现方式是 Ray 构建插件的 `onPageConfig` 钩子；纯 WebView 构建（`renderer: 'webview'`）本来就不引入 Lynx 实现，此选项不生效。
 - 前提：页面内组件的实现必须与页面 renderer 一致。逐组件传 `renderMode`、或在页面内嵌套另一渲染器的 `SmartUIRendererContext` 时，另一套组件未注册，不能使用此选项。

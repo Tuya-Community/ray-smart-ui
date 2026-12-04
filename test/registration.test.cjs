@@ -14,12 +14,13 @@ const using = {
 const names = config => Object.keys(config.usingComponents).sort();
 
 // Drive the plugin through Ray's own hook reducer, as create-app/create-page-config do.
+// appConfig null skips onAppConfig, as independent subpackage and functional page builds do.
 function build(rayConfig, appConfig = {}) {
   const api = new RayApi({ cwd: __dirname });
   // RayApi.loadConfig defaults a missing plugin list the same way.
   api.config = { ...rayConfig, plugins: rayConfig.plugins || [] };
   api.loadPlugin();
-  api.onAppConfig({ config: appConfig });
+  if (appConfig) api.onAppConfig({ config: appConfig });
   return (config, page = 'pages/any/index') =>
     api.onPageConfig({ config: { ...config, usingComponents: { ...using } }, page });
 }
@@ -54,6 +55,28 @@ test('page registration keeps both implementations when the page renderer is amb
     'popup-index-web',
     'toast-index-legacy',
   ]);
+});
+
+test('page registration keeps both implementations when the app config is unknown', () => {
+  const page = build(withSmartUI({}, { registration: 'page' }), null);
+  assert.deepEqual(names(page({})), Object.keys(using).sort());
+  assert.deepEqual(names(page({ renderer: 'native' })), [
+    'inner-index',
+    'local-index',
+    'popup-index-lynx',
+    'toast-index-outside',
+  ]);
+  assert.deepEqual(names(page({ renderer: 'webview' })), [
+    'inner-index',
+    'local-index',
+    'popup-index-web',
+    'toast-index-legacy',
+  ]);
+  const webview = names(page({ renderer: 'webview' }));
+  for (const appConfig of [{}, { renderer: 'webview' }]) {
+    const known = build(withSmartUI({}, { registration: 'page' }), appConfig);
+    assert.deepEqual(names(known({})), webview, 'a known non-native app scopes the page as WebView');
+  }
 });
 
 test('default, WebView-only and unsupported registration options', () => {

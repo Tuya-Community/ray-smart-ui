@@ -4,6 +4,8 @@ export interface SmartUIBuildOptions {
   /**
    * all registers both implementations on every page (default). page keeps only the
    * implementation matching each page's own `renderer` config; applies to mixed builds.
+   * A page without `renderer` is WebView unless the app default is native or unavailable
+   * (independent subpackages, functional pages); those pages keep both.
    */
   registration?: 'all' | 'page';
 }

@@ -48,13 +48,16 @@ function smartUIComponentRenderer(request) {
 /**
  * Ray build plugin: keep only the Smart UI implementation that matches each page's
  * own `renderer`, the same value SmartUIPage receives at runtime. Pages whose renderer
- * cannot be determined (no page value while the app default is native) keep both.
+ * cannot be determined keep both: no page value while the app default is native, or
+ * unknown (independent subpackages and functional pages are built without onAppConfig).
  */
 function pageRegistrationPlugin() {
+  let appConfigSeen = false;
   let appRenderer;
   return {
     name: REGISTRATION_PLUGIN,
     onAppConfig({ config }) {
+      appConfigSeen = true;
       appRenderer = config && config.renderer;
       return config;
     },
@@ -63,7 +66,7 @@ function pageRegistrationPlugin() {
       if (!using) return config;
       let renderer = config.renderer;
       if (renderer !== 'native' && renderer !== 'webview') {
-        if (appRenderer === 'native') return config;
+        if (!appConfigSeen || appRenderer === 'native') return config;
         renderer = 'webview';
       }
       const usingComponents = Object.fromEntries(
@@ -117,6 +120,12 @@ function checkSmartUIHosts(dist, options = {}) {
     ...(app.pages || []),
     ...(app.subPackages || []).flatMap(pkg => pkg.pages.map(page => `${pkg.root}/${page}`)),
   ];
+  // Independent subpackages are built without the app config, as in pageRegistrationPlugin.
+  const independent = new Set(
+    (app.subPackages || [])
+      .filter(pkg => pkg.independent)
+      .flatMap(pkg => pkg.pages.map(page => `${pkg.root}/${page}`))
+  );
   assert.ok(pages.length, 'No built pages found');
   const hosts = require('./page-hosts.json');
   for (const route of pages) {
@@ -124,7 +133,9 @@ function checkSmartUIHosts(dist, options = {}) {
     const native = config.renderer === 'native';
     const components = Object.values(config.usingComponents || {});
     const scoped =
-      config.renderer === 'native' || config.renderer === 'webview' || app.renderer !== 'native';
+      config.renderer === 'native' ||
+      config.renderer === 'webview' ||
+      (app.renderer !== 'native' && !independent.has(route));
     if (options.registration === 'page' && scoped) {
       const foreign = components.find(value => {
         const tree = smartUIComponentRenderer(value);
