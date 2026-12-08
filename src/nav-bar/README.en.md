@@ -327,7 +327,6 @@ export default function Demo() {
 | leftArrowAriaLabel `v2.13.0` | Accessible label for the left back arrow | _string_ | - |
 | leftText | Left text | _string_ | `''` |
 | leftTextType `v2.0.0` | The style type of the left text, can be `home`, `title`, `back` | _string_ | `back` |
-| avoidMenuButton | Reserve space for the host capsule on iPhone Duo. When omitted, `home` mode reserves space for the capsule, and unfolded portrait secondary pages with a hidden capsule align right-side content to the capsule's original right edge. An explicit value takes precedence | _boolean_ | Automatic |
 | leftIcon `v2.0.0` | Left icon | _string_ | `''` |
 | leftIconAriaLabel `v2.13.0` | Accessible label for the left icon button | _string_ | - |
 | leftIconSize `v2.0.0` | Left icon size, default is 32 | _string \| number_ | `32` |
