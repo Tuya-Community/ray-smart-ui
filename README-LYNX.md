@@ -10,7 +10,7 @@ yarn add --exact @ray-js/smart-ui@<已发布且包含本文接口的版本>
 
 `2.13.7-canary.bcodex-pr-240-ray-canary.s6a37075.44710305558.1` 尚不包含这些接口，不可用它代替本次新包。当前源码候选版本是 `2.13.7-lynx.2`，未发布 npm；本地可先 `yarn build`、`npm pack --ignore-scripts`，将生成的 tgz 放入业务仓库，再 `yarn add --exact file:vendor/<实际文件名>.tgz`。安装后的包自带所有产物，业务构建无需访问组件库源码。
 
-依赖的 Slider `0.3.10-beta.4` 当前使用涂鸦 npm 镜像；目标环境需要能访问对应 registry。底层 Smart UI Canary 在公开 npm。已有企业 registry 配置的项目沿用现有配置；不要用旧 Slider 替代而声称已验收。
+本分支精确依赖的 Slider `1.0.0` 和底层 Smart UI Canary 均已在 npmjs 公开发布。
 
 已有第三方 SDK 间接依赖包装层时，可在业务 resolutions 里统一包装层版本，防止出现第二份 React Context。业务不用再声明底层 SDK 的直接依赖或额外版本覆盖。若暂存旧 Slider resolution，核对它与本包锁定版本相同。
 
