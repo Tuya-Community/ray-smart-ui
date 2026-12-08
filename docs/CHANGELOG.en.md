@@ -1,5 +1,16 @@
 # Changelog
 
+## v2.13.8 (2026-12-8)
+
+### Features ✨
+
+- Add iPhone Duo layouts and safe-area handling for Toast, Dialog, Popup, ActionSheet and BottomSheet; avoid host controls in NavBar, refresh its layout when returning to a page, and recalculate Tabs on window resize. These adaptations apply only to Duo devices; other devices retain their existing behavior ([PR #242](https://github.com/Tuya-Community/miniapp-smart-ui/pull/242)).
+- Update `@tuya/miniapp-smart-ui` to `2.13.8` and support standalone Canary previews.
+
+### Bug Fixes 🐛
+
+- picker: Refresh stale wheel labels and reapply explicit column-level or global indexes when restoring saved values or replacing controlled options. Preserve existing uncontrolled-column and `autoReset=false` behavior ([PR #235](https://github.com/Tuya-Community/miniapp-smart-ui/pull/235)).
+
 ## v2.13.7 (2026-10-9)
 
 ### Bug Fixes 🐛
