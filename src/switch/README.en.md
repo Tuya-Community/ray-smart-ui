@@ -18,6 +18,8 @@ import { Switch } from '@ray-js/smart-ui';
 
 ### Basic Usage
 
+Switch is a controlled component. Clicking only reports the new value through `onChange`; update the state used by `checked` with `event.detail`, otherwise the switch state will not change. If `checked` uses the inverse of the state, invert the reported value when updating that state as well. Switches do not respond to clicks when `disabled` or `loading` is set.
+
 ```jsx
 import { Switch } from '@ray-js/smart-ui';
 import React from 'react';
@@ -36,7 +38,7 @@ export default function Demo() {
       <Switch
         checked={!value}
         onChange={event => {
-          onChange(event.detail);
+          onChange(!event.detail);
         }}
       />
     </>
@@ -47,7 +49,7 @@ export default function Demo() {
 ### Switch Label `v2.7.0`
 
 ```jsx
-import { Switch } from '@ray-js/smart-ui';
+import { Switch, ConfigProvider } from '@ray-js/smart-ui';
 import React from 'react';
 
 export default function Demo() {
@@ -134,6 +136,9 @@ export default function Demo() {
     <Switch
       checked={value}
       size="24px"
+      onChange={event => {
+        onChange(event.detail);
+      }}
     />
   );
 }
@@ -155,6 +160,9 @@ export default function Demo() {
       checked={value}
       activeColor="#07c160"
       inactiveColor="#ee0a24"
+      onChange={event => {
+        onChange(event.detail);
+      }}
     />
   );
 }
@@ -176,6 +184,9 @@ export default function Demo() {
       checked={value}
       activeColor="linear-gradient(to right, #ff7e5f, #987AFF)"
       inactiveColor="linear-gradient(to right, #407e5f, #841AFF)"
+      onChange={event => {
+        onChange(event.detail);
+      }}
     />
   );
 }
