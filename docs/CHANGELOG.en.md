@@ -5,7 +5,6 @@
 ### Features ✨
 
 - Add iPhone Duo layouts and safe-area handling for Toast, Dialog, Popup, ActionSheet and BottomSheet; avoid host controls in NavBar, refresh its layout when returning to a page, and recalculate Tabs on window resize. These adaptations apply only to Duo devices; other devices retain their existing behavior ([PR #242](https://github.com/Tuya-Community/miniapp-smart-ui/pull/242)).
-- Update `@tuya/miniapp-smart-ui` to `2.13.8` and support standalone Canary previews.
 
 ### Bug Fixes 🐛
 

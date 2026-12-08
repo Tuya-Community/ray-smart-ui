@@ -5,7 +5,6 @@
 ### Features ✨
 
 - 适配 iPhone Duo：调整 Toast、Dialog、Popup、ActionSheet、BottomSheet 的定位与安全区，NavBar 避让宿主胶囊并在页面返回时刷新布局，Tabs 在窗口变化后重新计算位置。适配仅对 Duo 机型生效，非 Duo 设备保持原有行为（[PR #242](https://github.com/Tuya-Community/miniapp-smart-ui/pull/242)）。
-- 同步 `@tuya/miniapp-smart-ui@2.13.8`，支持独立 Canary 预览发布。
 
 ### Bug Fixes 🐛
 
