@@ -298,7 +298,7 @@ export default function Demo() {
 | activeIndex | Current selected item index for single-column picker,<br>refer to Columns configuration for multi-column picker | _number_ | `-1` |
 | cancelButtonText | Cancel button text | _string_ | `Cancel` |
 | columns | Array of objects to configure data displayed in each column | _Array_ | `[]` |
-| autoReset `v2.13.6` | Whether to reset changed columns back to index 0 when `columns` changes. On Android the internal async reset overrides `activeIndex` positioning (initial position lost when reusing a wheel across data sources), pass `false` in that case | _boolean_ | `true` |
+| autoReset `v2.13.6` | Whether to reset changed columns without an activeIndex to index 0 when `columns` changes. An explicit column or global activeIndex takes priority; pass `false` to disable automatic resets | _boolean_ | `true` |
 | confirmButtonText | Confirm button text | _string_ | `Confirm` |
 | defaultIndex | Default selected item index for single-column picker,<br>refer to Columns configuration for multi-column picker | _number_ | `0` |
 | itemHeight | Option height | _number_ | `44` |
