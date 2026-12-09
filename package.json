@@ -89,7 +89,7 @@
     "prepublishOnly": "node build/verify-package.cjs"
   },
   "dependencies": {
-    "@ray-js/components-ty-slider": "0.3.10-beta.4",
+    "@ray-js/components-ty-slider": "1.0.0",
     "@tuya/miniapp-smart-ui": "2.13.7-lynx.0",
     "lodash-es": "^4.17.21",
     "typescript": "^4.9.5"

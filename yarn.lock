@@ -2564,10 +2564,10 @@
     clsx "^1.2.1"
     js-base64 "^3.7.7"
 
-"@ray-js/components-ty-slider@0.3.10-beta.4":
-  version "0.3.10-beta.4"
-  resolved "https://registry-npm.tuya-inc.top/@ray-js/components-ty-slider/-/components-ty-slider-0.3.10-beta.4.tgz#d3a76ce14c13edf448984592828787177fcae126"
-  integrity sha512-q/5dUNnuNX4JQ3Z7zoJorelGWLA3u4gueU1n4EEegK6w+LBG+eEGJA1t6dNGQck8pBKRPm4O+Qxf1FUqqrl1og==
+"@ray-js/components-ty-slider@1.0.0":
+  version "1.0.0"
+  resolved "https://registry.npmjs.org/@ray-js/components-ty-slider/-/components-ty-slider-1.0.0.tgz#5985dd251190b497a5f56a8701065fa12d05bdac"
+  integrity sha512-hOWywRoMlUMYjmZhh6tom+PNhLa+Ibviq2OIozlSn61S0gRMOs0mPGOKwEDPMIUi/I8weLvPySw9DaxS6ImZRA==
   dependencies:
     clsx "^1.2.1"
     lodash "^4.17.21"
