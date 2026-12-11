@@ -78,13 +78,15 @@ export default function Page() {
 }
 ```
 
-配置没有 renderer 字段时，可省略边界的 renderer（默认 WebView），或在配置中显式声明 `renderer: 'webview' as const`。包装已有 HOC 时保留其 props、ref 与初始化。所有需要命令式提示的主包/分包页面都使用静态边界；不要只靠 App 运行时插件注入。边界不创建布局 View，只提供 Context，挂载 `smart-dialog`、`smart-toast` 并登记当前页模式；卸载只清理自己的登记，隐藏页面保留登记以支持显式 context 调用。
+配置没有 renderer 字段时，可省略边界的 renderer（默认 WebView），或在配置中显式声明 `renderer: 'webview' as const`。包装已有 HOC 时保留其 props、ref 与初始化。所有需要命令式提示的主包/分包页面都使用静态边界；不要只靠 App 运行时插件注入。边界提供 Context，挂载 `smart-dialog`、`smart-toast` 并登记当前页模式；卸载只清理自己的登记，隐藏页面保留登记以支持显式 context 调用。
 
 可选 `route` 应为无前导 `/` 的真实路由；通常无需传入，边界首次挂载捕获当前页面。特殊宿主初始化阶段尚取不到页面时，应传 `route` 或真实页面 `context`，避免实例找不到归属。不要在同一页面重复挂载边界或保留同 id 的 App 宿主。
 
 ### Lynx 页面根布局
 
 Ray 页面交给 Lynx 渲染时，页面根的直接子节点达到 15 个就可能漏渲染。直接用 Ray 的 Lynx 页面应以一个 `View` 作为内容的根容器，避免在页面根平铺 15 个或更多节点。使用 `SmartUIPage` 的页面可以在边界内用一个 `View` 归拢业务内容，边界继续挂载 Dialog 和 Toast 宿主。
+
+在 Lynx 下，`SmartUIPage` 将内置的 Dialog 和 Toast 放进一个零尺寸的绝对定位容器。这两个宿主合计占用一个页面根节点，业务内容仍按原来的层级渲染。业务显式挂载的 Notify 如果与内容同级，也计入根节点总数。
 
 增加容器后，检查满高 `ScrollView` 的视口高度、长页滚动范围和固定底栏位置。需要保留 `height: 100%` 的 `ScrollView` 时，可以让它留在页面根，仅合并其余同级内容，确保根节点数低于触发阈值。
 

@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import { getCurrentPages } from '@ray-js/ray';
+import { getCurrentPages, View } from '@ray-js/ray';
 import { Dialog } from '../dialog';
 import { Toast } from '../toast';
 import {
@@ -27,11 +27,24 @@ export function SmartUIPage({ renderer = 'webview', route, context, children }: 
     renderer,
   });
   useEffect(() => unregister, []);
+  const hosts = (
+    <>
+      <Dialog id="smart-dialog" />
+      <Toast id="smart-toast" />
+    </>
+  );
   return (
     <SmartUIRendererContext.Provider value={renderer}>
       {children}
-      <Dialog id="smart-dialog" />
-      <Toast id="smart-toast" />
+      {renderer === 'native' ? (
+        // B29: Count both fixed overlay hosts as one Lynx page root child.
+        <View
+          id="smart-ui-page-hosts"
+          style={{ position: 'absolute', left: 0, top: 0, width: 0, height: 0, overflow: 'visible' }}
+        >
+          {hosts}
+        </View>
+      ) : hosts}
     </SmartUIRendererContext.Provider>
   );
 }
