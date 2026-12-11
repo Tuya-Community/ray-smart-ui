@@ -59,13 +59,24 @@ test('native slot metadata preserves named children and event/style identity', (
   const onChange = () => {}; const customStyle = { height: 100 };
   renderToStaticMarkup(React.createElement(r.SmartUIPage, { renderer: 'native' }, React.createElement(C, { onChange, customStyle, slot: { topBar: React.createElement('i') } }, React.createElement('i', { slot: 'footer' }), React.createElement('i'))));
   assert.equal(props.onChange, onChange); assert.equal(props.customStyle, customStyle);
-  assert.deepEqual(props.lynxSlotNames, ['top-bar', 'footer']); assert.equal(props.lynxHasDefaultSlot, true);
+  assert.equal(props.lynxSlotNames, 'footer,top-bar'); assert.equal(props.lynxHasDefaultSlot, true);
+});
+test('slot metadata is stable across order changes and preserves delimiter characters', () => {
+  const { nativeSlotMetadata } = runtime();
+  const element = React.createElement('i');
+  const children = React.createElement('i', { slot: 'top-bar' });
+  const first = nativeSlotMetadata({ slot: { topBar: element, 'left,right': element, '%': element }, children });
+  const second = nativeSlotMetadata({ slot: { '%': element, 'left,right': element, topBar: element } });
+  assert.equal(first.lynxSlotNames, '%25,left%2Cright,top-bar');
+  assert.equal(first.lynxSlotNames, second.lynxSlotNames);
+  assert.equal(first.lynxHasDefaultSlot, false);
 });
 test('Slider and RangeSlider inherit the page, with radius fallback only on native Slider', () => {
   const r = runtime(); let props;
   const host = value => { props = value; return null; }; host.RangeSlider = host;
   const C = r.selectComponent(host, host, 'Slider');
   renderToStaticMarkup(React.createElement(r.SmartUIPage, { renderer: 'native' }, React.createElement(C, { min: -10, value: 0, trackStyle: { borderRadius: 7 } })));
+  assert.equal(props.lynxSlotNames, '');
   assert.equal(props.renderMode, 'lynx'); assert.equal(props.minTrackRadius, 7); assert.equal(props.value, 0);
   renderToStaticMarkup(React.createElement(r.SmartUIPage, { renderer: 'native' }, React.createElement(C.RangeSlider, { value: [1, 2] })));
   assert.deepEqual(props.value, [1, 2]); assert.equal(props.lynxHasDefaultSlot, false);

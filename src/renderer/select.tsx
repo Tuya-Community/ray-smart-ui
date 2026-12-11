@@ -20,7 +20,10 @@ export function nativeSlotMetadata(props: Props) {
     lynxHasDefaultSlot: React.Children.toArray(props.children).some(
       child => !React.isValidElement<Props>(child) || !child.props.slot
     ),
-    lynxSlotNames: Array.from(new Set(names)),
+    lynxSlotNames: Array.from(new Set(names.filter(Boolean)))
+      .sort()
+      .map(name => name.replace(/%/g, '%25').replace(/,/g, '%2C'))
+      .join(','),
   };
 }
 
