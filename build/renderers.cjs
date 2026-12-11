@@ -2,7 +2,11 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const ts = require('typescript');
+const { readNativeLayoutProps } = require('./native-layout-props.cjs');
 const root = path.resolve(__dirname, '..');
+// Component layout strings must bypass Lynx's native integer layout setters.
+const miniappRoot = path.dirname(require.resolve('@tuya/miniapp-smart-ui/package.json'));
+const nativeLayoutProps = readNativeLayoutProps(miniappRoot);
 const walk = directory => fs.readdirSync(directory, { withFileTypes: true }).flatMap(entry => {
   const file = path.join(directory, entry.name);
   return entry.isDirectory() ? walk(file) : [file];
@@ -25,7 +29,6 @@ for (const format of ['es', 'lib']) {
   const original = path.join(root, format);
   for (const branch of ['webview', 'lynx']) {
     const output = path.join(root, branch, format);
-    const nativeLayoutProps = new Set(['popup', 'calendar', 'toast', 'grid', 'checkbox-group', 'radio-group', 'dropdown-menu']);
     if (branch === 'lynx') {
       const source = fs.readFileSync(path.join(__dirname, 'native-react-props.ts'), 'utf8');
       const moduleKind = format === 'lib' ? ts.ModuleKind.CommonJS : ts.ModuleKind.ESNext;
