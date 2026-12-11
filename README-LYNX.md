@@ -17,15 +17,26 @@ Lynx 没有 WebView 的 inline 流式布局。Button、Tag 等组件可以按内
 
 其中 `flex-wrap: wrap` 用于空间不足时换行。只需单行时可以省略。
 
+### 让动态文字保持同行
+
+在 Ray JSX 中，`<View>内容 {n}</View>` 里的固定文字和表达式会生成相邻的文本节点。Lynx 可能把这两段文字排成两行。需要同行显示时，可以用模板字符串生成一个文本值，或把整段文字放进同一个 `Text`：
+
+```tsx
+import { Text, View } from '@ray-js/ray';
+
+const withTemplate = <View>{`内容 ${n}`}</View>;
+const withText = <View><Text>内容{n}</Text></View>;
+```
+
+需要保留固定文字与变量之间的空格时，推荐模板字符串。
+
 ## 安装
 
 ```bash
 yarn add --exact @ray-js/smart-ui@<已发布且包含本文接口的版本>
 ```
 
-`2.13.7-canary.bcodex-pr-240-ray-canary.s6a37075.44710305558.1` 尚不包含这些接口，不可用它代替本次新包。当前源码候选版本是 `2.13.7-lynx.2`，未发布 npm；本地可先 `yarn build`、`npm pack --ignore-scripts`，将生成的 tgz 放入业务仓库，再 `yarn add --exact file:vendor/<实际文件名>.tgz`。安装后的包自带所有产物，业务构建无需访问组件库源码。
-
-本分支精确依赖的 Slider `1.0.0` 和底层 Smart UI Canary 均已在 npmjs 公开发布。
+本地联调时，可以用匹配的底层组件包构建 Ray 包，再用 `npm pack --ignore-scripts` 生成 tgz。业务可通过 `yarn add --exact file:vendor/<实际文件名>.tgz` 安装归档，构建只需能解析包装层声明的依赖。
 
 已有第三方 SDK 间接依赖包装层时，可在业务 resolutions 里统一包装层版本，防止出现第二份 React Context。业务不用再声明底层 SDK 的直接依赖或额外版本覆盖。若暂存旧 Slider resolution，核对它与本包锁定版本相同。
 
@@ -43,7 +54,7 @@ export default withSmartUI(existingRayConfig);
 export default withSmartUI(existingRayConfig, { renderer: 'webview' });
 ```
 
-此选项只决定组件实现图，不能替代页面自身 renderer 配置。不要手动 alias 整个底层包到 `/lynx`；不要添加 generated 类型路径、复制 bridge 脚本或修改 node_modules。
+此选项只决定组件实现图，不能替代页面自身 renderer 配置。不要手动 alias 整个底层包到 `/lynx`；按页面配置 renderer，并通过包装层的公开入口使用组件。
 
 ### 按页面渲染器注册组件
 
