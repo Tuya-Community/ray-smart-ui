@@ -8,7 +8,7 @@ const React = require('react');
 const { renderToStaticMarkup } = require('react-dom/server');
 const esbuild = require('esbuild');
 const root = path.resolve(__dirname, '..');
-function runtime() {
+function runtime({ renderHosts = false } = {}) {
   let pages = [];
   const modules = {};
   const load = (name, relative) => {
@@ -16,10 +16,12 @@ function runtime() {
     const js = ts.transpileModule(text, { compilerOptions: { module: ts.ModuleKind.CommonJS, esModuleInterop: true, target: ts.ScriptTarget.ES2018, jsx: ts.JsxEmit.React } }).outputText;
     const output = { exports: {} };
     new Function('require', 'module', 'exports', js)(request => {
-      if (request === '@ray-js/ray') return { getCurrentPages: () => pages };
+      if (request === '@ray-js/ray') {
+        return { getCurrentPages: () => pages, View: renderHosts ? 'div' : ({ children }) => children };
+      }
       if (request === './index' || request === '../renderer') return modules.context;
-      if (request === '../dialog') return { Dialog: () => null };
-      if (request === '../toast') return { Toast: () => null };
+      if (request === '../dialog') return { Dialog: props => renderHosts ? React.createElement('smart-dialog', props) : null };
+      if (request === '../toast') return { Toast: props => renderHosts ? React.createElement('smart-toast', props) : null };
       return require(request);
     }, output, output.exports);
     modules[name] = output.exports;
@@ -40,6 +42,16 @@ test('component context is per page and a nested WebView boundary does not inher
       React.createElement(r.SmartUIRendererContext.Provider, { value: 'webview' }, React.createElement(C))),
     React.createElement(C)));
   assert.equal(html, '<i>web</i><i>native</i><i>web</i><i>web</i>');
+});
+test('Lynx groups only the built-in overlay hosts into one out-of-flow view', () => {
+  const { SmartUIPage } = runtime({ renderHosts: true });
+  const children = [React.createElement('i', { key: 'first' }), React.createElement('b', { key: 'last' })];
+  const pageContent = '<i></i><b></b>';
+  const hosts = '<smart-dialog id="smart-dialog"></smart-dialog><smart-toast id="smart-toast"></smart-toast>';
+  const hostView = '<div id="smart-ui-page-hosts" style="position:absolute;left:0;top:0;width:0;height:0;overflow:visible">';
+  assert.equal(renderToStaticMarkup(React.createElement(SmartUIPage, { renderer: 'native' }, children)),
+    pageContent + hostView + hosts + '</div>');
+  assert.equal(renderToStaticMarkup(React.createElement(SmartUIPage, null, children)), pageContent + hosts);
 });
 test('native slot metadata preserves named children and event/style identity', () => {
   const r = runtime(); let props;
