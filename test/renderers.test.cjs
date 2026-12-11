@@ -158,3 +158,20 @@ test('WebView Slider bundles its inner control without the native gesture', asyn
   assert.ok(inputs.some(file => file.endsWith('components-ty-slider/lib/webview.js')));
   assert.ok(!inputs.some(file => file.includes('components-ty-slider/lib/lynx')));
 });
+
+
+test('vertical parcel Slider keeps a visible native minimum without changing WebView props', () => {
+  const source = fs.readFileSync(path.join(root, 'build/native-react-props.ts'), 'utf8');
+  const js = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText;
+  const mod = { exports: {} };
+  new Function('require', 'exports', js)(() => ({ withReactProps: component => component }), mod.exports);
+  const { nativeSliderProps } = mod.exports;
+  const parcel = { isVertical: true, parcel: true, useParcelPadding: false, thumbHeight: 2, parcelMargin: 2 };
+  assert.deepEqual(nativeSliderProps(parcel).barStyle, { minHeight: 6 });
+  const horizontal = { ...parcel, isVertical: false };
+  assert.equal(nativeSliderProps(horizontal), horizontal);
+  const custom = { ...parcel, barStyle: { minHeight: 4, borderRadius: 1 } };
+  assert.equal(nativeSliderProps(custom), custom);
+  assert.match(fs.readFileSync(path.join(root, 'lynx/lib/slider/index.js'), 'utf8'), /nativeSliderProps/);
+  assert.doesNotMatch(fs.readFileSync(path.join(root, 'webview/lib/slider/index.js'), 'utf8'), /nativeSliderProps/);
+});

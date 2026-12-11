@@ -59,6 +59,14 @@ for (const format of ['es', 'lib']) {
           return match;
         });
       }
+      if (branch === 'lynx' && rel === 'slider/index.js') {
+        const start = 'function Slider(props) {';
+        if (!bytes.includes(start)) throw new Error('Missing native Slider wrapper');
+        const importNative = format === 'es'
+          ? "import { nativeSliderProps } from '../common/nativeReactProps';"
+          : "const { nativeSliderProps } = require('../common/nativeReactProps');";
+        bytes = bytes.replace(start, importNative + '\n' + start + '\n    props = nativeSliderProps(props);');
+      }
       write(target, bytes);
     }
   }
