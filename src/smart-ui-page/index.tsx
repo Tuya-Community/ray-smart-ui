@@ -37,7 +37,8 @@ export function SmartUIPage({ renderer = 'webview', route, context, children }: 
     <SmartUIRendererContext.Provider value={renderer}>
       {children}
       {renderer === 'native' ? (
-        // B29: Count both fixed overlay hosts as one Lynx page root child.
+        // Lynx can drop siblings when a page root has 15 or more direct children.
+        // Group the fixed overlay hosts so they take up one root child.
         <View
           id="smart-ui-page-hosts"
           style={{ position: 'absolute', left: 0, top: 0, width: 0, height: 0, overflow: 'visible' }}
