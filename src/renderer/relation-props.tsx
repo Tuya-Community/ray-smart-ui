@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState } from 'react';
+import React, { createContext, useContext, useMemo, useState } from 'react';
 
 type Props = Record<string, any>;
 type Render = (
@@ -11,47 +11,57 @@ const radio = createContext<Props | null>(null);
 const checkbox = createContext<Props | null>(null);
 const grid = createContext<Props | null>(null);
 
+const emptyCheckboxSelection: readonly unknown[] = [];
+
 const parents = {
   RadioGroup: {
     context: radio,
-    fields: ({
-      value = null,
-      disabled = false,
-      direction = '',
-      preventDefault = false,
-    }: Props) => ({ value, parentDisabled: disabled, direction, preventDefault }),
+    useFields(
+      { value = null, disabled = false, direction = '', preventDefault = false }: Props,
+      active: boolean
+    ) {
+      return useMemo(
+        () => (active ? { value, parentDisabled: disabled, direction, preventDefault } : null),
+        [active, value, disabled, direction, preventDefault]
+      );
+    },
   },
   CheckboxGroup: {
     context: checkbox,
-    fields: ({ value = [], disabled = false, direction = 'vertical' }: Props) => ({
-      value,
-      parentDisabled: disabled,
-      direction,
-    }),
+    useFields(
+      { value = emptyCheckboxSelection, disabled = false, direction = 'vertical' }: Props,
+      active: boolean
+    ) {
+      return useMemo(
+        () => (active ? { value, parentDisabled: disabled, direction } : null),
+        [active, value, disabled, direction]
+      );
+    },
   },
   Grid: {
     context: grid,
-    fields: ({
-      columnNum = 4,
-      border = true,
-      gutter = 0,
-      center = true,
-      square = false,
-      direction = '',
-      clickable = false,
-      iconSize = '',
-      reverse = false,
-    }: Props) => ({
-      columnNum,
-      border,
-      gutter,
-      center,
-      square,
-      direction,
-      clickable,
-      iconSize,
-      reverse,
-    }),
+    useFields(
+      {
+        columnNum = 4,
+        border = true,
+        gutter = 0,
+        center = true,
+        square = false,
+        direction = '',
+        clickable = false,
+        iconSize = '',
+        reverse = false,
+      }: Props,
+      active: boolean
+    ) {
+      return useMemo(
+        () =>
+          active
+            ? { columnNum, border, gutter, center, square, direction, clickable, iconSize, reverse }
+            : null,
+        [active, columnNum, border, gutter, center, square, direction, clickable, iconSize, reverse]
+      );
+    },
   },
 };
 
@@ -75,7 +85,7 @@ export function withRelationProps(name: string, render: Render): Render {
   const parent = parents[name as keyof typeof parents];
   if (parent) {
     return (props, ref, pageIsLynx) => {
-      const value = shouldSeed(props, pageIsLynx) ? parent.fields(props) : null;
+      const value = parent.useFields(props, shouldSeed(props, pageIsLynx));
       return (
         <parent.context.Provider value={value}>
           {render(props, ref, pageIsLynx)}
