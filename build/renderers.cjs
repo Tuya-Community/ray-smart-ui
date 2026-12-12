@@ -2,6 +2,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const ts = require('typescript');
+const { writeEntries } = require('./entries.cjs');
 const { readNativeLayoutProps } = require('./native-layout-props.cjs');
 const root = path.resolve(__dirname, '..');
 // Component layout strings must bypass Lynx's native integer layout setters.
@@ -27,7 +28,6 @@ const relative = (from, to) => {
   const value = path.relative(path.dirname(from), to).replace(/\\/g, '/');
   return value.startsWith('.') ? value : './' + value;
 };
-const kebab = name => name.replace(/[A-Z]/g, c => '-' + c.toLowerCase()).replace(/^-/, '');
 const ast = ts.createSourceFile('index.js', fs.readFileSync(path.join(root, 'es/index.js'), 'utf8'), ts.ScriptTarget.Latest, true);
 const groups = ast.statements.filter(ts.isExportDeclaration).filter(node => node.moduleSpecifier && node.exportClause && ts.isNamedExports(node.exportClause)).map(node => ({
   dir: node.moduleSpecifier.text.replace(/^\.\//, ''),
@@ -81,32 +81,8 @@ for (const format of ['es', 'lib']) {
       write(target, bytes);
     }
   }
-  for (const group of groups) {
-    if (['renderer', 'smart-ui-page'].includes(group.dir)) continue;
-    const web = `../../webview/${format}/${group.dir}`;
-    const native = `../../lynx/${format}/${group.dir}`;
-    const definitions = group.names.map(name => {
-      if (name.endsWith('Instance')) return `export const ${name} = /* @__PURE__ */ selectInstance(Web.${name}, Native.${name});`;
-      if (!/^[A-Z]/.test(name)) return `export const ${name} = Web.${name};`;
-      const readsSlotMetadata = !slotReaders || slotReaders.includes(kebab(name)) || slotReaders.includes(group.dir);
-      return `export const ${name} = /* @__PURE__ */ selectComponent(Web.${name}, Native.${name}, ${JSON.stringify(name)}, ${readsSlotMetadata});`;
-    });
-    let code = `import * as Web from '${web}';\nimport * as Native from '${native}';\nimport { selectComponent, selectInstance } from '../renderer/select';\n${definitions.join('\n')}\n`;
-    if (format === 'lib') code = ts.transpileModule(code, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2018 } }).outputText;
-    write(path.join(original, group.dir, 'index.js'), code);
-    for (const name of group.names) {
-      const alias = kebab(name);
-      if (alias === group.dir || groups.some(value => value.dir === alias)) continue;
-      const source = `export { ${name} } from '../${group.dir}';\n`;
-      write(path.join(original, alias, 'index.js'), format === 'es' ? source : ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText);
-      write(path.join(original, alias, 'index.d.ts'), source);
-      for (const branch of ['webview', 'lynx']) {
-        write(path.join(root, branch, format, alias, 'index.js'), format === 'es' ? source : ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText);
-        write(path.join(root, branch, format, alias, 'index.d.ts'), source);
-      }
-    }
-  }
 }
+writeEntries(groups, slotReaders);
 for (const branch of ['webview', 'lynx']) {
   write(path.join(root, branch, 'package.json'), JSON.stringify({ main: 'lib/index.js', module: 'es/index.js', types: 'es/index.d.ts', sideEffects: false }));
 }

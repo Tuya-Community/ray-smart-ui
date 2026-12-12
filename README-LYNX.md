@@ -40,7 +40,11 @@ yarn add --exact @ray-js/smart-ui@<已发布且包含本文接口的版本>
 
 已有第三方 SDK 间接依赖包装层时，可在业务 resolutions 里统一包装层版本，防止出现第二份 React Context。业务不用再声明底层 SDK 的直接依赖或额外版本覆盖。若暂存旧 Slider resolution，核对它与本包锁定版本相同。
 
-## 一次构建配置
+## 选择构建入口
+
+包根、组件子路径和 `es`、`lib` 下的组件入口默认只引入 WebView 实现。已有 WebView 项目可以保留原来的导入和 Ray 配置，包括单独使用 `SmartUIAutoImport` 的项目。
+
+**只要有页面使用 Lynx，就必须在 `ray.config.ts` 中接入 `withSmartUI`**。从允许零配置使用 Lynx 的预发布版升级时也要接入，包括通过第三方 SDK 使用组件的项目。只设置页面的 `renderer`、传入 `renderMode="lynx"` 或只配置按需导入都无法引入 Lynx 实现。
 
 ```ts
 import { withSmartUI } from '@ray-js/smart-ui/config';
@@ -48,7 +52,9 @@ import { withSmartUI } from '@ray-js/smart-ui/config';
 export default withSmartUI(existingRayConfig);
 ```
 
-`withSmartUI` 保留现有配置、别名和 esbuild hook，接入官方按需导入、间接 SDK 根具名导入收窄，以及新旧底层包名的统一解析。默认混合模式保留两种实现。纯 WebView 对照构建可用：
+未接入时，开发环境下的 `<SmartUIPage renderer="native">` 和 `renderMode="lynx"` 会抛出接入提示。只在页面配置里写 `renderer: 'native'` 时，普通组件也会在宿主提供页面配置清单时检查该声明。清单属于宿主内部实现，发布前请用下文的 `checkSmartUIHosts` 检查构建产物。
+
+`withSmartUI` 保留现有配置、别名和 esbuild hook，接入官方按需导入、间接 SDK 根具名导入收窄，以及新旧底层包名的统一解析。接入后的默认混合模式保留两种实现。纯 WebView 项目如需同时启用按需导入，可用以下配置。
 
 ```ts
 export default withSmartUI(existingRayConfig, { renderer: 'webview' });
@@ -58,7 +64,7 @@ export default withSmartUI(existingRayConfig, { renderer: 'webview' });
 
 ### 按页面渲染器注册组件
 
-默认（`registration: 'all'`）每个页面的 `usingComponents` 同时注册 WebView（`dist`）与 Lynx（`lynx/dist`）两套 Smart UI 组件：Lynx 页面的 bundle 会编入 WebView 版模板与样式，WebView 页面也会带上 Lynx 版组件的样式。混合构建可改为只注册本页渲染器对应的一套：
+混合构建默认使用 `registration: 'all'`。每个页面的 `usingComponents` 同时注册 WebView（`dist`）与 Lynx（`lynx/dist`）两套 Smart UI 组件。Lynx 页面的 bundle 会编入 WebView 版模板与样式，WebView 页面也会带上 Lynx 版组件的样式。需要按页面渲染器只注册一套组件时，使用以下配置。
 
 ```ts
 export default withSmartUI(existingRayConfig, { registration: 'page' });
@@ -128,7 +134,7 @@ Notify 宿主按实际使用静态挂载在边界内：
 
 ## 验证
 
-组件库：`yarn build` → `yarn test` → `yarn verify:package` → `npm pack --ignore-scripts --dry-run`。prepack / prepublishOnly 会拦截缺失构建产物，发布前不会静默补编译。归档必须带 `es`、`lib`、`webview`、`lynx`、`config.cjs`、类型及清单。
+组件库：`yarn build` → `yarn test` → `yarn verify:package` → `npm pack --ignore-scripts --dry-run`。prepack / prepublishOnly 会拦截缺失构建产物，发布前不会静默补编译。归档必须带 `es`、`lib`、`webview`、`mixed`、`lynx`、`config.cjs`、类型及清单。
 
 业务 Ray 编译完成后，检查页面宿主注册：
 

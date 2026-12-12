@@ -66,6 +66,7 @@
     "package.json",
     "README-zh_CN.md",
     "README.md",
+    "mixed",
     "webview",
     "lynx",
     "config.cjs",
@@ -81,7 +82,7 @@
   "scripts": {
     "syncMiniappData": "node ./build/syncMiniappData.js",
     "dev": "tsc -w -p tsconfig.build.es.json",
-    "build": "rimraf es lib webview lynx && tsc -p tsconfig.build.es.json && tsc -p tsconfig.build.lib.json && node ./build/postBuild.js && node ./build/renderers.cjs && node build/verify-package.cjs",
+    "build": "rimraf es lib mixed webview lynx && tsc -p tsconfig.build.es.json && tsc -p tsconfig.build.lib.json && node ./build/postBuild.js && node ./build/renderers.cjs && node build/verify-package.cjs",
     "build:tuya": "yarn build && cd ./example && ray build --target=tuya",
     "test": "node --test test/*.test.cjs",
     "verify:package": "node build/verify-package.cjs",

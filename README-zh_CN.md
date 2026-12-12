@@ -6,7 +6,15 @@
 
 ## WebView 与 Lynx
 
-页面级双渲染接入、构建配置和实例 API 见 [Lynx 接入指南](README-LYNX.md)。新接口以该文档列出的候选/发布版本为准。
+默认入口和组件子路径只引入 WebView 实现，已有 WebView 项目可沿用原有导入和构建配置。
+
+**使用 Lynx 的项目必须在 `ray.config.ts` 中接入 `withSmartUI`**，从 Lynx 预发布版升级的项目也需要检查此配置。页面入口用 `SmartUIPage` 传入页面的渲染方式。按页注册和实例 API 见 [Lynx 接入指南](README-LYNX.md)。
+
+```ts
+import { withSmartUI } from '@ray-js/smart-ui/config';
+
+export default withSmartUI(existingRayConfig);
+```
 
 
 ## 介绍
@@ -45,7 +53,7 @@ export default function Demo() {
 }
 ```
 
-## 动态按需引入（推荐）
+## WebView 动态按需引入
 考虑到项目的按需引入以及整体体积问题，上面的引入方式会导致部分组件样式文件残留影响打包产物体积，所以我们推荐使用按需引入插件，其会自动将 `import { Button } from '@ray-js/smart-ui';` 引入方式解析成 `import { Button } from '@ray-js/smart-ui/es/button';`。
 
 1. 环境要求
