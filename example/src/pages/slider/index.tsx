@@ -1,10 +1,12 @@
 import React from 'react';
-import { Slider } from '@ray-js/smart-ui';
+import { Slider, useSmartUIRenderer } from '@ray-js/smart-ui';
 import { View } from '@ray-js/ray';
 import { DemoBlock } from '@/components';
 import Strings from '../../i18n';
+import styles from './index.module.less';
 
 export default function Demo() {
+  const renderer = useSmartUIRenderer();
   const [value, setValue] = React.useState(30);
   const [value2, setValue2] = React.useState(30);
   const [value3, setValue3] = React.useState(30);
@@ -13,7 +15,7 @@ export default function Demo() {
   const [value6, setValue6] = React.useState(30);
   const [value1, onChange1] = React.useState([20, 60]);
   return (
-    <View>
+    <View className={renderer === 'native' ? styles.nativeSliderDemo : undefined}>
       <DemoBlock padding title={Strings.getLang('standardSlider')}>
         <Slider
           maxTrackHeight="4px"
