@@ -1,16 +1,19 @@
 import React, { useState } from 'react';
 import { View } from '@ray-js/ray';
-import { Skeleton, Switch, Image } from '@ray-js/smart-ui';
+import { Skeleton, Switch, Image, useSmartUIRenderer } from '@ray-js/smart-ui';
 import { DemoBlock } from '@/components';
 import styles from './index.module.less';
 import Strings from '../../i18n';
 
 export default function Demo() {
   const [show, setShow] = useState(false);
+  const renderer = useSmartUIRenderer();
 
   const onChange = event => {
     setShow(event.detail);
   };
+
+  const toggle = <Switch checked={show} size="24px" onChange={onChange} />;
 
   return (
     <>
@@ -23,7 +26,7 @@ export default function Demo() {
       </DemoBlock>
 
       <DemoBlock title={Strings.getLang('showSubComponent')} padding>
-        <Switch checked={show} size="24px" onChange={onChange} />
+        {renderer === 'native' ? <View className={styles.toggleRow}>{toggle}</View> : toggle}
         <Skeleton title avatar row={3} loading={!show}>
           <View className={styles.demoPreview}>
             <Image
