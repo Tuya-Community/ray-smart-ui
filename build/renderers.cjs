@@ -38,11 +38,16 @@ for (const format of ['es', 'lib']) {
   for (const branch of ['webview', 'lynx']) {
     const output = path.join(root, branch, format);
     if (branch === 'lynx') {
-      const source = fs.readFileSync(path.join(__dirname, 'native-react-props.ts'), 'utf8');
       const moduleKind = format === 'lib' ? ts.ModuleKind.CommonJS : ts.ModuleKind.ESNext;
-      write(path.join(output, 'common/nativeReactProps.js'), ts.transpileModule(source, {
-        compilerOptions: { module: moduleKind, target: ts.ScriptTarget.ES2018 },
-      }).outputText);
+      for (const [input, target] of [
+        ['native-react-props.ts', 'common/nativeReactProps.js'],
+        ['native-slider.ts', 'slider/nativeSlider.js'],
+      ]) {
+        const source = fs.readFileSync(path.join(__dirname, input), 'utf8');
+        write(path.join(output, target), ts.transpileModule(source, {
+          compilerOptions: { module: moduleKind, target: ts.ScriptTarget.ES2018 },
+        }).outputText);
+      }
     }
     for (const file of walk(original)) {
       const rel = path.relative(original, file);
@@ -74,9 +79,10 @@ for (const format of ['es', 'lib']) {
         const start = 'function Slider(props) {';
         if (!bytes.includes(start)) throw new Error('Missing native Slider wrapper');
         const importNative = format === 'es'
-          ? "import { nativeSliderProps } from '../common/nativeReactProps';"
-          : "const { nativeSliderProps } = require('../common/nativeReactProps');";
-        bytes = bytes.replace(start, importNative + '\n' + start + '\n    props = nativeSliderProps(props);');
+          ? "import { renderNativeSlider } from './nativeSlider';"
+          : "const { renderNativeSlider } = require('./nativeSlider');";
+        bytes = bytes.replace(start, importNative + '\n' + start +
+          '\n    return renderNativeSlider(renderSlider, props);\n}\nfunction renderSlider(props) {');
       }
       write(target, bytes);
     }

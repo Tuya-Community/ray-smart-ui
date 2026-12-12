@@ -220,47 +220,103 @@ test('WebView Slider bundles its inner control without the native gesture', asyn
 });
 
 
-test('horizontal Lynx Slider centers the rail and retains the lower touch clearance', () => {
-  const { nativeSliderProps } = require('../lynx/lib/common/nativeReactProps');
-  const cases = [
-    [{}, -12],
-    [{ maxTrackHeight: 8, thumbHeight: '18px' }, -5],
-    [{ maxTrackHeight: '40px', hideThumbButton: true }, 6],
-    [{ maxTrackHeight: '26px', thumbHeight: 18, parcel: true, parcelMargin: 2 }, 2],
-    [{ maxTrackHeight: '26px', thumbHeight: 16, parcel: true, parcelMargin: 2 }, 3],
-    [{ maxTrackHeight: 45, thumbHeight: 28, thumbStyle: { height: '50px' } }, -2.5],
-    [{ maxTrackHeight: 8, thumbHeight: 18, style: { marginLeft: 10 } }, -5],
-  ];
-  for (const [input, margin] of cases) {
-    const adapted = nativeSliderProps(input);
-    assert.deepEqual(adapted, {
-      ...input, style: { ...input.style, marginTop: margin, marginBottom: Math.max(0, margin) },
-    });
+async function sliderFixture(renderer) {
+  const { outputFiles } = await esbuild.build({
+    entryPoints: [path.join(root, renderer, 'lib/slider/index.js')],
+    bundle: true,
+    write: false,
+    platform: 'node',
+    loader: { '.less': 'empty' },
+    external: ['react', 'react/*', '@ray-js/ray', '@tuya/miniapp-smart-ui/*',
+      '*/gesture/index', '*/inner/index'],
+  });
+  const nodes = [];
+  const Parent = React.createContext(null);
+  function record(props) {
+    const node = { ...props, parent: React.useContext(Parent) };
+    nodes.push(node);
+    return React.createElement(Parent.Provider, { value: node }, props.children);
   }
-  for (const props of [
-    { maxTrackHeight: 'auto', thumbHeight: 28 },
-    { maxTrackHeight: '60rpx', thumbHeight: '18px' },
-    { maxTrackHeight: 20, thumbHeight: 20 },
-    { maxTrackHeight: 8, thumbHeight: 18, style: { marginBlockStart: 4 } },
-    { maxTrackHeight: 8, thumbHeight: 18, style: { position: 'absolute' } },
-    { maxTrackHeight: 8, thumbHeight: 18, style: { paddingTop: 2 } },
-  ]) {
-    assert.equal(nativeSliderProps(props), props);
+  function gesture({ config, className, rootStyle, bindstart }) {
+    const style = Object.fromEntries(rootStyle.split(';').map(rule => rule.split(':')));
+    return record({ id: config.instanceId, className, style, onTouchStart: bindstart });
+  }
+  const exported = { exports: {} };
+  new Function('module', 'exports', 'require', outputFiles[0].text)(
+    exported, exported.exports, request => {
+      if (request === '@ray-js/ray') return { View: record, usePageEvent() {} };
+      if (request === './gesture/index') return gesture;
+      if (request === './inner/index') {
+        return ({ instanceId, className, hotAreaStyle, barStyle }) =>
+          record({ id: instanceId, className, style: hotAreaStyle, barStyle });
+      }
+      if (request.startsWith('@tuya/miniapp-smart-ui/')) return () => null;
+      return require(request);
+    }
+  );
+  return props => {
+    nodes.length = 0;
+    renderToStaticMarkup(React.createElement(exported.exports.Slider, {
+      instanceId: 'slider',
+      renderMode: renderer === 'lynx' ? 'lynx' : 'webview',
+      ...props,
+    }));
+    return nodes.find(node => node.id === 'slider');
+  };
+}
+
+test('exported Lynx Slider leaves placement to a caller class or inline layout', async () => {
+  const render = await sliderFixture('lynx');
+  for (const renderThreadGesture of [false, true]) {
+    const callerClass = render({ className: 'pinned', renderThreadGesture });
+    assert.match(callerClass.className, /(?:^| )pinned(?: |$)/);
+    assert.equal(callerClass.parent, null);
+    assert.equal(callerClass.style['margin-top'] ?? callerClass.style.marginTop, undefined);
+    assert.equal(callerClass.style['margin-bottom'] ?? callerClass.style.marginBottom, undefined);
+
+    const inline = render({
+      style: { position: 'absolute', marginTop: 20, marginBottom: 8 },
+      renderThreadGesture,
+    });
+    assert.equal(inline.parent, null);
+    assert.equal(inline.style.position, 'absolute');
+    assert.equal(inline.style['margin-top'] ?? inline.style.marginTop, '20px');
+    assert.equal(inline.style['margin-bottom'] ?? inline.style.marginBottom, '8px');
   }
 });
 
-test('vertical parcel Slider keeps a visible native minimum without changing WebView props', () => {
-  const source = fs.readFileSync(path.join(root, 'build/native-react-props.ts'), 'utf8');
-  const js = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText;
-  const mod = { exports: {} };
-  new Function('require', 'exports', js)(() => ({ withReactProps: component => component }), mod.exports);
-  const { nativeSliderProps } = mod.exports;
-  const parcel = { isVertical: true, parcel: true, useParcelPadding: false, thumbHeight: 2, parcelMargin: 2 };
-  assert.deepEqual(nativeSliderProps(parcel).barStyle, { minHeight: 6 });
-  const custom = { ...parcel, barStyle: { minHeight: 4, borderRadius: 1 } };
-  assert.equal(nativeSliderProps(custom), custom);
-  assert.match(fs.readFileSync(path.join(root, 'lynx/lib/slider/index.js'), 'utf8'), /nativeSliderProps/);
-  assert.doesNotMatch(fs.readFileSync(path.join(root, 'webview/lib/slider/index.js'), 'utf8'), /nativeSliderProps/);
+test('exported horizontal Lynx Slider reserves the full touch root through its lower edge', async () => {
+  const render = await sliderFixture('lynx');
+  for (const [props, top, height, followingTop] of [
+    [{}, -12, 28, 16],
+    [{ renderThreadGesture: true }, -12, 28, 16],
+    [{ maxTrackHeight: 8, thumbHeight: 18, isShowTicks: true }, -5, 18, 13],
+    [{ maxTrackHeight: '40px', hideThumbButton: true }, 6, 28, 40],
+    [{ maxTrackHeight: '26px', thumbHeight: 18, parcel: true, parcelMargin: 2 }, 2, 22, 26],
+  ]) {
+    const slider = render(props);
+    assert.equal(typeof slider.onTouchStart, 'function');
+    assert.equal(slider.style['margin-bottom'] ?? slider.style.marginBottom, undefined);
+    assert.equal(slider.style['margin-top'] ?? slider.style.marginTop, undefined);
+    const minHeight = slider.style['min-height'] ?? slider.style.minHeight;
+    assert.equal(minHeight, props.parcel ? 'calc(18px + 4px)' : `${height}px`);
+    assert.equal(slider.parent.style.marginTop, top);
+    const lowerEdge = top + height;
+    const nextSiblingTop = lowerEdge + slider.parent.style.marginBottom;
+    assert.equal(nextSiblingTop, followingTop);
+    assert.ok(nextSiblingTop >= lowerEdge, 'the following sibling must start at or below the touch root');
+  }
+});
+
+test('exported vertical parcel Slider keeps its Lynx minimum without changing WebView', async () => {
+  const props = { isVertical: true, parcel: true, useParcelPadding: false, thumbHeight: 2, parcelMargin: 2 };
+  const native = await sliderFixture('lynx');
+  const web = await sliderFixture('webview');
+  const nativeBar = native({ ...props, barStyle: { minHeight: 4 } }).children.find(child =>
+    child?.props?.style?.minHeight === '4px');
+  assert.ok(nativeBar);
+  assert.ok(native(props).children.find(child => child?.props?.style?.minHeight === '6px'));
+  assert.doesNotMatch(web(props).barStyle, /min-height/);
 });
 
 test('native relation wrappers pass nearest parent defaults, keep private fields out of WebView, and preserve standalone props', () => {
