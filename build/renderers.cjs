@@ -7,6 +7,14 @@ const root = path.resolve(__dirname, '..');
 // Component layout strings must bypass Lynx's native integer layout setters.
 const miniappRoot = path.dirname(require.resolve('@tuya/miniapp-smart-ui/package.json'));
 const nativeLayoutProps = readNativeLayoutProps(miniappRoot);
+const slotManifest = path.join(miniappRoot, 'lynx', 'slot-metadata-readers.json');
+// Older compatible packages did not ship the inventory.
+const slotReaders = fs.existsSync(slotManifest) ? JSON.parse(fs.readFileSync(slotManifest, 'utf8')) : null;
+if (slotReaders !== null && (!Array.isArray(slotReaders) ||
+    slotReaders.some(name => typeof name !== 'string' || !/^[a-z][a-z0-9-]*$/.test(name)))) {
+  throw new Error(`Invalid Lynx slot metadata manifest at ${slotManifest}`);
+}
+
 const walk = directory => fs.readdirSync(directory, { withFileTypes: true }).flatMap(entry => {
   const file = path.join(directory, entry.name);
   return entry.isDirectory() ? walk(file) : [file];
@@ -80,7 +88,8 @@ for (const format of ['es', 'lib']) {
     const definitions = group.names.map(name => {
       if (name.endsWith('Instance')) return `export const ${name} = /* @__PURE__ */ selectInstance(Web.${name}, Native.${name});`;
       if (!/^[A-Z]/.test(name)) return `export const ${name} = Web.${name};`;
-      return `export const ${name} = /* @__PURE__ */ selectComponent(Web.${name}, Native.${name}, ${JSON.stringify(name)});`;
+      const readsSlotMetadata = !slotReaders || slotReaders.includes(kebab(name)) || slotReaders.includes(group.dir);
+      return `export const ${name} = /* @__PURE__ */ selectComponent(Web.${name}, Native.${name}, ${JSON.stringify(name)}, ${readsSlotMetadata});`;
     });
     let code = `import * as Web from '${web}';\nimport * as Native from '${native}';\nimport { selectComponent, selectInstance } from '../renderer/select';\n${definitions.join('\n')}\n`;
     if (format === 'lib') code = ts.transpileModule(code, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2018 } }).outputText;

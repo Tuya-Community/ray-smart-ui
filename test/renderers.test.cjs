@@ -57,12 +57,47 @@ test('Lynx groups only the built-in overlay hosts into one out-of-flow view', ()
 });
 test('native slot metadata preserves named children and event/style identity', () => {
   const r = runtime(); let props;
-  const C = r.selectComponent(() => null, value => { props = value; return null; }, 'Picker');
+  const C = r.selectComponent(() => null, value => { props = value; return null; }, 'Field', true);
   const onChange = () => {}; const customStyle = { height: 100 };
   renderToStaticMarkup(React.createElement(r.SmartUIPage, { renderer: 'native' }, React.createElement(C, { onChange, customStyle, slot: { topBar: React.createElement('i') } }, React.createElement('i', { slot: 'footer' }), React.createElement('i'))));
   assert.equal(props.onChange, onChange); assert.equal(props.customStyle, customStyle);
   assert.equal(props.lynxSlotNames, 'footer,top-bar'); assert.equal(props.lynxHasDefaultSlot, true);
 });
+test('native slot metadata is collected only by a reader', () => {
+  const { selectComponent, SmartUIPage } = runtime();
+  const element = React.createElement('i');
+  const calls = [];
+  const slot = Object.defineProperty({}, 'rightIcon', {
+    enumerable: true,
+    get() { calls.push('read slot'); return element; },
+  });
+  const observations = [];
+  const record = name => props => { observations.push([name, props.lynxSlotNames]); return null; };
+  const Field = selectComponent(record('web'), record('field'), 'Field', true);
+  const Image = selectComponent(record('web'), record('image'), 'Image', false);
+  renderToStaticMarkup(React.createElement(SmartUIPage, { renderer: 'native' },
+    React.createElement(Field, { slot }),
+    React.createElement(Image, { slot }),
+    React.createElement(Field, { slot, renderMode: 'webview' })
+  ));
+  assert.deepEqual(calls, ['read slot']);
+  assert.deepEqual(observations, [['field', 'right-icon'], ['image', undefined], ['web', undefined]]);
+});
+
+test('slot metadata follows Fragment content and preserves default zero', () => {
+  const { nativeSlotMetadata } = runtime();
+  const named = React.createElement('i', { slot: 'right-icon' });
+  const children = React.createElement(React.Fragment, null, null, false, named);
+  assert.deepEqual(nativeSlotMetadata({ children }), {
+    lynxSlotNames: 'right-icon',
+    lynxHasDefaultSlot: false,
+  });
+  assert.deepEqual(nativeSlotMetadata({ children: React.createElement(React.Fragment, null, children, 0) }), {
+    lynxSlotNames: 'right-icon',
+    lynxHasDefaultSlot: true,
+  });
+});
+
 test('slot metadata is stable across order changes and preserves delimiter characters', () => {
   const { nativeSlotMetadata } = runtime();
   const element = React.createElement('i');

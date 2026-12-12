@@ -13,14 +13,19 @@ export function nativeSlotMetadata(props: Props) {
   const names = Object.keys(slots)
     .filter(key => React.isValidElement(slots[key]))
     .map(kebab);
-  React.Children.forEach(props.children, child => {
-    if (React.isValidElement<Props>(child) && typeof child.props.slot === 'string')
-      names.push(child.props.slot);
-  });
+  let hasDefault = false;
+  function visit(child: React.ReactNode) {
+    if (React.isValidElement<Props>(child)) {
+      if (typeof child.props.slot === 'string' && child.props.slot) names.push(child.props.slot);
+      else if (child.type === React.Fragment) React.Children.forEach(child.props.children, visit);
+      else hasDefault = true;
+    } else if (child != null) {
+      hasDefault = true;
+    }
+  }
+  React.Children.forEach(props.children, visit);
   return {
-    lynxHasDefaultSlot: React.Children.toArray(props.children).some(
-      child => !React.isValidElement<Props>(child) || !child.props.slot
-    ),
+    lynxHasDefaultSlot: hasDefault,
     lynxSlotNames: Array.from(new Set(names.filter(Boolean)))
       .sort()
       .map(name => name.replace(/%/g, '%25').replace(/,/g, '%2C'))
@@ -40,7 +45,12 @@ function sliderProps(props: Props) {
   };
 }
 
-export function selectComponent(webview: Component, lynx: Component, name: string) {
+export function selectComponent(
+  webview: Component,
+  lynx: Component,
+  name: string,
+  readsSlotMetadata = true
+) {
   const render = withRelationProps(name, (props, ref, pageIsLynx) => {
     const { renderMode, ...rest } = props;
     const native = renderMode ? renderMode === 'lynx' : pageIsLynx;
@@ -49,7 +59,7 @@ export function selectComponent(webview: Component, lynx: Component, name: strin
       native && name === 'Slider' ? { ...sliderProps(rest), renderMode: 'lynx' } : rest;
     return React.createElement(Target, {
       ...values,
-      ...(native ? nativeSlotMetadata(rest) : {}),
+      ...(native && readsSlotMetadata ? nativeSlotMetadata(rest) : {}),
       ...(ref == null ? {} : { ref }),
     });
   });
@@ -63,7 +73,8 @@ export function selectComponent(webview: Component, lynx: Component, name: strin
       RangeSlider: selectComponent(
         (webview as any).RangeSlider,
         (lynx as any).RangeSlider,
-        'RangeSlider'
+        'RangeSlider',
+        readsSlotMetadata
       ),
     });
   }
