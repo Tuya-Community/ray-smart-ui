@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { showToast, View } from '@ray-js/ray';
+import { showToast, Text, View } from '@ray-js/ray';
 import { Search, Icon } from '@ray-js/smart-ui';
 import TriangleDown from '@tuya-miniapp/icons/dist/svg/TriangleDown';
 import { DemoBlock } from '@/components';
@@ -116,9 +116,9 @@ export default function Demo() {
           slot={{
             searchButton: <View onClick={onClick}>{Strings.getLang('searchText')}</View>,
             label: (
-              <View>
-                {Strings.getLang('address')}
-                <Icon className={styles.icon} name={TriangleDown} size="12px" />
+              <View className={styles.addressLabel}>
+                <Text>{Strings.getLang('address')}</Text>
+                <Icon name={TriangleDown} size="12px" />
               </View>
             ),
           }}
