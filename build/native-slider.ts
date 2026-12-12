@@ -1,4 +1,4 @@
-import { createElement, ReactElement } from 'react';
+import { createElement, CSSProperties, ReactElement } from 'react';
 import { View } from '@ray-js/ray';
 import { IProps } from '@ray-js/components-ty-slider/lib/props';
 
@@ -35,10 +35,11 @@ export function renderNativeSlider(render: (props: IProps) => ReactElement, prop
     return render(props);
   }
 
-  // Keep the gesture root in flow through its lower edge.
-  return createElement(View, {
-    style: { width, marginTop: margin, marginBottom: Math.max(0, margin) },
-  }, render({ ...props, maxTrackWidth: '100%' }));
+  const cssWidth = typeof width === 'number' ? `${width}px` : width;
+  const style = `width:${cssWidth};margin-top:${margin}px;margin-bottom:${Math.max(0, margin)}px;`;
+  // Ray converts object styles to rpx. The native View also accepts serialized CSS.
+  return createElement(View, { style: style as unknown as CSSProperties },
+    render({ ...props, maxTrackWidth: '100%' }));
 }
 
 function verticalSliderProps(props: IProps) {
