@@ -79,10 +79,10 @@ for (const format of ['es', 'lib']) {
         const start = 'function Slider(props) {';
         if (!bytes.includes(start)) throw new Error('Missing native Slider wrapper');
         const importNative = format === 'es'
-          ? "import { renderNativeSlider } from './nativeSlider';"
-          : "const { renderNativeSlider } = require('./nativeSlider');";
+          ? "import { nativeSliderProps } from './nativeSlider';"
+          : "const { nativeSliderProps } = require('./nativeSlider');";
         bytes = bytes.replace(start, importNative + '\n' + start +
-          '\n    return renderNativeSlider(renderSlider, props);\n}\nfunction renderSlider(props) {');
+          '\n    props = nativeSliderProps(props);');
       }
       write(target, bytes);
     }

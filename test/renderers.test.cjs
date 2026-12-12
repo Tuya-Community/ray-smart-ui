@@ -221,7 +221,6 @@ test('WebView Slider bundles its inner control without the native gesture', asyn
 
 
 async function sliderFixture(renderer) {
-  const { propAlias } = require('@ray-core/runtime/cjs/propsAlias');
   const { outputFiles } = await esbuild.build({
     entryPoints: [path.join(root, renderer, 'lib/slider/index.js')],
     bundle: true,
@@ -239,12 +238,15 @@ async function sliderFixture(renderer) {
     return React.createElement(Parent.Provider, { value: node }, props.children);
   }
   function rayView(props) {
-    const [, hostStyle] = propAlias('style', props.style, 'view');
-    return React.createElement(record, { ...props, hostStyle });
+    if (props.style !== undefined) {
+      assert.equal(Object.getPrototypeOf(props.style), Object.prototype, 'Ray View requires a style object');
+      assert.ok(Object.keys(props.style).every(name => !/^\d+$/.test(name)), 'View style has CSS property keys');
+    }
+    return React.createElement(record, props);
   }
   function gesture({ config, className, rootStyle, bindstart }) {
     const style = Object.fromEntries(rootStyle.split(';').map(rule => rule.split(':')));
-    return record({ id: config.instanceId, className, style, hostStyle: rootStyle, onTouchStart: bindstart });
+    return record({ id: config.instanceId, className, style, onTouchStart: bindstart });
   }
   const exported = { exports: {} };
   new Function('module', 'exports', 'require', outputFiles[0].text)(
@@ -276,7 +278,8 @@ test('exported Lynx Slider leaves placement to a caller class or inline layout',
     const callerClass = render({ className: 'pinned', renderThreadGesture });
     assert.match(callerClass.className, /(?:^| )pinned(?: |$)/);
     assert.equal(callerClass.parent, null);
-    assert.doesNotMatch(callerClass.hostStyle, /(?:^|;)margin-(?:top|bottom):/);
+    assert.equal(callerClass.style['margin-top'] ?? callerClass.style.marginTop, undefined);
+    assert.equal(callerClass.style['margin-bottom'] ?? callerClass.style.marginBottom, undefined);
 
     const inline = render({
       style: { position: 'absolute', marginTop: 20, marginBottom: 8 },
@@ -301,20 +304,18 @@ test('exported horizontal Lynx Slider keeps the rail and lower touch edge in CSS
   ]) {
     const slider = render(props);
     assert.equal(typeof slider.onTouchStart, 'function');
-    assert.equal(slider.style['margin-bottom'] ?? slider.style.marginBottom, undefined);
-    assert.equal(slider.style['margin-top'] ?? slider.style.marginTop, undefined);
+    assert.equal(slider.parent, null);
+    assert.equal(slider.style.width, width);
+    const marginTop = slider.style['margin-top'] ?? slider.style.marginTop;
+    const marginBottom = slider.style['margin-bottom'] ?? slider.style.marginBottom;
+    assert.equal(marginTop, `${top}px`);
+    assert.equal(marginBottom, `${Math.max(0, top)}px`);
     const minHeight = slider.style['min-height'] ?? slider.style.minHeight;
     assert.equal(minHeight, props.parcel ? 'calc(18px + 4px)' : `${height}px`);
-    const placement = Object.fromEntries(
-      [...slider.parent.hostStyle.matchAll(/([^:;]+):([^;]+);/g)].map(([, name, value]) => [name, value])
-    );
-    assert.equal(placement.width, width);
-    assert.equal(placement['margin-top'], `${top}px`);
-    assert.match(placement['margin-bottom'], /^\d+(?:\.\d+)?px$/);
-    const offset = Number.parseFloat(placement['margin-top']);
+    const offset = Number.parseFloat(marginTop);
     assert.equal(offset + height / 2, railCenter);
     const lowerEdge = offset + height;
-    const nextSiblingTop = lowerEdge + Number.parseFloat(placement['margin-bottom']);
+    const nextSiblingTop = lowerEdge + Number.parseFloat(marginBottom);
     assert.equal(nextSiblingTop, followingTop);
     assert.ok(nextSiblingTop >= lowerEdge, 'the following sibling must start at or below the touch root');
   }
