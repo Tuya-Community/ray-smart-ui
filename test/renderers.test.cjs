@@ -220,6 +220,35 @@ test('WebView Slider bundles its inner control without the native gesture', asyn
 });
 
 
+test('horizontal Lynx Slider occupies the WebView track height without shrinking its touch box', () => {
+  const { nativeSliderProps } = require('../lynx/lib/common/nativeReactProps');
+  const cases = [
+    [{}, -12],
+    [{ maxTrackHeight: 8, thumbHeight: '18px' }, -5],
+    [{ maxTrackHeight: '40px', hideThumbButton: true }, 6],
+    [{ maxTrackHeight: '26px', thumbHeight: 18, parcel: true, parcelMargin: 2 }, 2],
+    [{ maxTrackHeight: '26px', thumbHeight: 16, parcel: true, parcelMargin: 2 }, 3],
+    [{ maxTrackHeight: 45, thumbHeight: 28, thumbStyle: { height: '50px' } }, -2.5],
+    [{ maxTrackHeight: 8, thumbHeight: 18, style: { marginLeft: 10 } }, -5],
+  ];
+  for (const [input, margin] of cases) {
+    const adapted = nativeSliderProps(input);
+    assert.deepEqual(adapted, {
+      ...input, style: { ...input.style, marginTop: margin, marginBottom: margin },
+    });
+  }
+  for (const props of [
+    { maxTrackHeight: 'auto', thumbHeight: 28 },
+    { maxTrackHeight: '60rpx', thumbHeight: '18px' },
+    { maxTrackHeight: 20, thumbHeight: 20 },
+    { maxTrackHeight: 8, thumbHeight: 18, style: { marginBlockStart: 4 } },
+    { maxTrackHeight: 8, thumbHeight: 18, style: { position: 'absolute' } },
+    { maxTrackHeight: 8, thumbHeight: 18, style: { paddingTop: 2 } },
+  ]) {
+    assert.equal(nativeSliderProps(props), props);
+  }
+});
+
 test('vertical parcel Slider keeps a visible native minimum without changing WebView props', () => {
   const source = fs.readFileSync(path.join(root, 'build/native-react-props.ts'), 'utf8');
   const js = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText;
@@ -228,8 +257,6 @@ test('vertical parcel Slider keeps a visible native minimum without changing Web
   const { nativeSliderProps } = mod.exports;
   const parcel = { isVertical: true, parcel: true, useParcelPadding: false, thumbHeight: 2, parcelMargin: 2 };
   assert.deepEqual(nativeSliderProps(parcel).barStyle, { minHeight: 6 });
-  const horizontal = { ...parcel, isVertical: false };
-  assert.equal(nativeSliderProps(horizontal), horizontal);
   const custom = { ...parcel, barStyle: { minHeight: 4, borderRadius: 1 } };
   assert.equal(nativeSliderProps(custom), custom);
   assert.match(fs.readFileSync(path.join(root, 'lynx/lib/slider/index.js'), 'utf8'), /nativeSliderProps/);
