@@ -4,7 +4,7 @@ import { Col, Icon, Tab, Tabs, Toast, ToastInstance } from '@ray-js/smart-ui';
 import { View, setClipboardData } from '@ray-js/ray';
 import * as icons from '@tuya-miniapp/icons';
 import iconsConfig from '@tuya-miniapp/icons/dist/config';
-import { DemoBlock } from '@/components';
+import { DemoBlock, DemoRow } from '@/components';
 import styles from './index.module.less';
 import Strings from '../../i18n';
 
@@ -55,48 +55,58 @@ export default function Demo() {
     <Tabs active={active} color="#1989fa" onChange={onSwitch}>
       <Tab title={Strings.getLang('svgIcon')} customClass={styles.demoTabPane}>
         <DemoBlock title={Strings.getLang('basicUsage')}>
-          <Col customClass={styles.col} span="6">
-            <Icon name={icons.Warning} size="36px" customClass={styles.icon} />
-          </Col>
-          <Col customClass={styles.col} span="6">
-            <Icon
-              name="https://static1.tuyacn.com/static/tuya-miniapp-doc/_next/static/images/logo-small.png"
-              size="36px"
-              customClass={styles.icon}
-            />
-          </Col>
+          <DemoRow>
+            <View className={styles.sampleCol}>
+              <Icon name={icons.Warning} size="36px" customClass={styles.icon} />
+            </View>
+            <View className={styles.sampleCol}>
+              <Icon
+                name="https://static1.tuyacn.com/static/tuya-miniapp-doc/_next/static/images/logo-small.png"
+                size="36px"
+                customClass={styles.icon}
+              />
+            </View>
+          </DemoRow>
         </DemoBlock>
         <DemoBlock title={Strings.getLang('promptMessage')}>
-          <Col customClass={styles.col} span="6">
-            <Icon name={icons.Warning} size="36px" customClass={styles.icon} dot />
-          </Col>
-          <Col customClass={styles.col} span="6">
-            <Icon name={icons.Warning} size="36px" customClass={styles.icon} info="9" />
-          </Col>
-          <Col customClass={styles.col} span="6">
-            <Icon name={icons.Warning} size="36px" customClass={styles.icon} info="99+" />
-          </Col>
+          <DemoRow>
+            <View className={styles.sampleCol}>
+              <Icon name={icons.Warning} size="36px" customClass={styles.icon} dot />
+            </View>
+            <View className={styles.sampleCol}>
+              <Icon name={icons.Warning} size="36px" customClass={styles.icon} info="9" />
+            </View>
+            <View className={styles.sampleCol}>
+              <Icon name={icons.Warning} size="36px" customClass={styles.icon} info="99+" />
+            </View>
+          </DemoRow>
         </DemoBlock>
         <DemoBlock title={Strings.getLang('iconColor')}>
-          <Col customClass={styles.col} span="6">
-            <Icon name={icons.Alarm} size="36px" customClass={styles.icon} color="#1989fa" />
-          </Col>
-          <Col customClass={styles.col} span="6">
-            <Icon name={icons.Warning} size="36px" customClass={styles.icon} color="#07c160" />
-          </Col>
+          <DemoRow>
+            <View className={styles.sampleCol}>
+              <Icon name={icons.Alarm} size="36px" customClass={styles.icon} color="#1989fa" />
+            </View>
+            <View className={styles.sampleCol}>
+              <Icon name={icons.Warning} size="36px" customClass={styles.icon} color="#07c160" />
+            </View>
+          </DemoRow>
         </DemoBlock>
         <DemoBlock title={Strings.getLang('iconSize')}>
-          <Col customClass={styles.col} span="6">
-            <Icon name={icons.Warning} size="36" customClass={styles.icon} color="#1989fa" />
-          </Col>
-          <Col customClass={styles.col} span="6">
-            <Icon name={icons.Warning} size="48" customClass={styles.icon} color="#1989fa" />
-          </Col>
+          <DemoRow align="flex-start">
+            <View className={styles.sampleCol}>
+              <Icon name={icons.Warning} size="36" customClass={styles.icon} color="#1989fa" />
+            </View>
+            <View className={styles.sampleCol}>
+              <Icon name={icons.Warning} size="48" customClass={styles.icon} color="#1989fa" />
+            </View>
+          </DemoRow>
         </DemoBlock>
         <DemoBlock title={Strings.getLang('svgPath')}>
-          <Col customClass={styles.col} span="6">
-            <Icon name={svgPath} size="42" customClass={styles.icon} color="#1989fa" />
-          </Col>
+          <DemoRow>
+            <View className={styles.sampleCol}>
+              <Icon name={svgPath} size="42" customClass={styles.icon} color="#1989fa" />
+            </View>
+          </DemoRow>
         </DemoBlock>
       </Tab>
       <Tab title={Strings.getLang('allIcons')} customClass={styles.demoTabPane}>

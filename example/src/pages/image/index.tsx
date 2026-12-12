@@ -8,7 +8,7 @@
 import React from 'react';
 import { Image, Loading } from '@ray-js/smart-ui';
 import { Text, View } from '@ray-js/ray';
-import { DemoBlock } from '@/components';
+import { DemoBlock, DemoRow } from '@/components';
 import Strings from '../../i18n';
 
 export default function Demo() {
@@ -20,16 +20,20 @@ export default function Demo() {
         <Image width="100px" height="100px" src={imgSrc} />
       </DemoBlock>
       <DemoBlock padding title={Strings.getLang('fillMode')}>
-        <Image width="100px" height="100px" fit="contain" src={imgSrc} />
-        <Image width="100px" height="100px" fit="cover" src={imgSrc} />
-        <Image width="100px" height="100px" fit="fill" src={imgSrc} />
-        <Image width="100px" height="100px" fit="none" src={imgSrc} />
+        <DemoRow>
+          <Image width="100px" height="100px" fit="contain" src={imgSrc} />
+          <Image width="100px" height="100px" fit="cover" src={imgSrc} />
+          <Image width="100px" height="100px" fit="fill" src={imgSrc} />
+          <Image width="100px" height="100px" fit="none" src={imgSrc} />
+        </DemoRow>
       </DemoBlock>
       <DemoBlock padding title={Strings.getLang('circularImage')}>
-        <Image round width="100px" height="100px" fit="contain" src={imgSrc} />
-        <Image round width="100px" height="100px" fit="cover" src={imgSrc} />
-        <Image round width="100px" height="100px" fit="fill" src={imgSrc} />
-        <Image round width="100px" height="100px" fit="none" src={imgSrc} />
+        <DemoRow>
+          <Image round width="100px" height="100px" fit="contain" src={imgSrc} />
+          <Image round width="100px" height="100px" fit="cover" src={imgSrc} />
+          <Image round width="100px" height="100px" fit="fill" src={imgSrc} />
+          <Image round width="100px" height="100px" fit="none" src={imgSrc} />
+        </DemoRow>
       </DemoBlock>
       <DemoBlock padding title={Strings.getLang('loadingPrompt')}>
         <Image

@@ -1,10 +1,10 @@
 import React, { useCallback, useState } from 'react';
 import { CountDown, Grid, GridItem } from '@ray-js/smart-ui';
-import { Text, View, showToast } from '@ray-js/ray';
+import { Text, showToast } from '@ray-js/ray';
 import PlayIcon from '@tuya-miniapp/icons/dist/svg/Play';
 import PauseIcon from '@tuya-miniapp/icons/dist/svg/Pause';
 import RepeatIcon from '@tuya-miniapp/icons/dist/svg/Repeat';
-import { DemoBlock } from '@/components';
+import { DemoBlock, DemoRow } from '@/components';
 import styles from './index.module.less';
 import Strings from '../../i18n';
 
@@ -66,11 +66,11 @@ export default function Demo() {
 
       <DemoBlock title={Strings.getLang('customStyle')}>
         <CountDown useSlot time={data.time} onChange={handleChange}>
-          <View>
+          <DemoRow className={styles.timeRow}>
             <Text className={styles.item}>{timeData.hours}</Text>
             <Text className={styles.item}>{timeData.minutes}</Text>
             <Text className={styles.item}>{timeData.seconds}</Text>
-          </View>
+          </DemoRow>
         </CountDown>
       </DemoBlock>
 

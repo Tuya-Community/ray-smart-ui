@@ -1,7 +1,7 @@
 import React from 'react';
 import { Image } from '@ray-js/ray';
 import { Checkbox, CheckboxGroup, CellGroup, Cell } from '@ray-js/smart-ui';
-import { DemoBlock } from '@/components';
+import { DemoBlock, DemoRow } from '@/components';
 import Strings from '../../i18n';
 import './index.less';
 
@@ -44,74 +44,102 @@ export default function Demo() {
   return (
     <>
       <DemoBlock title={Strings.getLang('basicUsage')}>
-        <Checkbox
-          value={checkboxState.checkbox1}
-          data-key="checkbox1"
-          customClass="demo-checkbox-inline"
-          onChange={onChange}
-        />
-        <Checkbox
-          value={!checkboxState.checkbox1}
-          data-key="checkbox1"
-          customClass="demo-checkbox-inline"
-          onChange={onChange2}
-        />
+        <DemoRow>
+          <Checkbox
+            value={checkboxState.checkbox1}
+            data-key="checkbox1"
+            customClass="demo-checkbox-inline"
+            labelClass="demo-row-empty-label"
+            onChange={onChange}
+          />
+          <Checkbox
+            value={!checkboxState.checkbox1}
+            data-key="checkbox1"
+            customClass="demo-checkbox-inline"
+            labelClass="demo-row-empty-label"
+            onChange={onChange2}
+          />
+        </DemoRow>
       </DemoBlock>
 
       <DemoBlock title={Strings.getLang('disabledState')}>
-        <Checkbox disabled value={false} customClass="demo-checkbox-inline" />
-        <Checkbox disabled value customClass="demo-checkbox-inline" />
+        <DemoRow>
+          <Checkbox
+            disabled
+            value={false}
+            customClass="demo-checkbox-inline"
+            labelClass="demo-row-empty-label"
+          />
+          <Checkbox
+            disabled
+            value
+            customClass="demo-checkbox-inline"
+            labelClass="demo-row-empty-label"
+          />
+        </DemoRow>
       </DemoBlock>
 
       <DemoBlock title={Strings.getLang('customShape')}>
-        <Checkbox
-          value={checkboxState.checkboxShape}
-          data-key="checkboxShape"
-          shape="square"
-          customClass="demo-checkbox-inline"
-          onChange={onChange}
-        />
-        <Checkbox
-          value={!checkboxState.checkboxShape}
-          data-key="checkboxShape"
-          shape="square"
-          customClass="demo-checkbox-inline"
-          onChange={onChange2}
-        />
+        <DemoRow>
+          <Checkbox
+            value={checkboxState.checkboxShape}
+            data-key="checkboxShape"
+            shape="square"
+            customClass="demo-checkbox-inline"
+            labelClass="demo-row-empty-label"
+            onChange={onChange}
+          />
+          <Checkbox
+            value={!checkboxState.checkboxShape}
+            data-key="checkboxShape"
+            shape="square"
+            customClass="demo-checkbox-inline"
+            labelClass="demo-row-empty-label"
+            onChange={onChange2}
+          />
+        </DemoRow>
       </DemoBlock>
 
       <DemoBlock title={Strings.getLang('customColor')}>
-        <Checkbox
-          value={checkboxState.checkbox2}
-          data-key="checkbox2"
-          checkedColor="#10D0D0"
-          customClass="demo-checkbox-inline"
-          onChange={onChange}
-        />
-        <Checkbox
-          value={!checkboxState.checkbox2}
-          data-key="checkbox2"
-          checkedColor="#10D0D0"
-          customClass="demo-checkbox-inline"
-          onChange={onChange2}
-        />
+        <DemoRow>
+          <Checkbox
+            value={checkboxState.checkbox2}
+            data-key="checkbox2"
+            checkedColor="#10D0D0"
+            customClass="demo-checkbox-inline"
+            labelClass="demo-row-empty-label"
+            onChange={onChange}
+          />
+          <Checkbox
+            value={!checkboxState.checkbox2}
+            data-key="checkbox2"
+            checkedColor="#10D0D0"
+            customClass="demo-checkbox-inline"
+            labelClass="demo-row-empty-label"
+            onChange={onChange2}
+          />
+        </DemoRow>
       </DemoBlock>
 
       <DemoBlock title={Strings.getLang('customSize')}>
-        <Checkbox
-          iconSize="28px"
-          value={checkboxState.checkboxSize}
-          data-key="checkboxSize"
-          customClass="demo-checkbox-inline"
-          onChange={onChange}
-        />
-        <Checkbox
-          iconSize="28px"
-          value={!checkboxState.checkboxSize}
-          data-key="checkboxSize"
-          customClass="demo-checkbox-inline"
-          onChange={onChange2}
-        />
+        <DemoRow>
+          <Checkbox
+            iconSize="28px"
+            value={checkboxState.checkboxSize}
+            data-key="checkboxSize"
+            customClass="demo-checkbox-inline"
+            labelClass="demo-row-empty-label"
+            onChange={onChange}
+          />
+          <Checkbox
+            iconSize="28px"
+            value={!checkboxState.checkboxSize}
+            data-key="checkboxSize"
+            customClass="demo-checkbox-inline"
+            labelClass="demo-row-empty-label"
+            onChange={onChange2}
+          />
+        </DemoRow>
       </DemoBlock>
 
       <DemoBlock title={Strings.getLang('showText')}>

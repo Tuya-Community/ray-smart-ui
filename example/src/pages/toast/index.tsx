@@ -1,6 +1,6 @@
 import React from 'react';
 import { Toast, ToastInstance, Button } from '@ray-js/smart-ui';
-import { DemoBlock } from '@/components';
+import { DemoBlock, DemoRow } from '@/components';
 import Strings from '../../i18n';
 
 export default function Demo() {
@@ -100,28 +100,34 @@ export default function Demo() {
   return (
     <>
       <DemoBlock card title={Strings.getLang('textPrompt')} padding>
-        <Button onClick={showToast} type="primary" className="demo-margin-right">
-          {Strings.getLang('textPrompt')}
-        </Button>
-        <Button onClick={showLongToast} type="primary">
-          {Strings.getLang('longTextPrompt')}
-        </Button>
+        <DemoRow>
+          <Button onClick={showToast} type="primary" className="demo-margin-right">
+            {Strings.getLang('textPrompt')}
+          </Button>
+          <Button onClick={showLongToast} type="primary">
+            {Strings.getLang('longTextPrompt')}
+          </Button>
+        </DemoRow>
       </DemoBlock>
       <DemoBlock title={Strings.getLang('loadingPrompt')} padding>
-        <Button onClick={showLoadingToast} type="primary" className="demo-margin-right">
-          {Strings.getLang('loadingTip')}
-        </Button>
-        <Button onClick={showCustomLoadingToast} type="primary">
-          {Strings.getLang('customLoadingIcon')}
-        </Button>
+        <DemoRow>
+          <Button onClick={showLoadingToast} type="primary" className="demo-margin-right">
+            {Strings.getLang('loadingTip')}
+          </Button>
+          <Button onClick={showCustomLoadingToast} type="primary">
+            {Strings.getLang('customLoadingIcon')}
+          </Button>
+        </DemoRow>
       </DemoBlock>
       <DemoBlock title={Strings.getLang('successFailurePrompt')} padding>
-        <Button onClick={showSuccessToast} type="info" className="demo-margin-right">
-          {Strings.getLang('success')}
-        </Button>
-        <Button onClick={showFailToast} type="danger">
-          {Strings.getLang('failure')}
-        </Button>
+        <DemoRow>
+          <Button onClick={showSuccessToast} type="info" className="demo-margin-right">
+            {Strings.getLang('success')}
+          </Button>
+          <Button onClick={showFailToast} type="danger">
+            {Strings.getLang('failure')}
+          </Button>
+        </DemoRow>
       </DemoBlock>
       <DemoBlock title={Strings.getLang('warningPrompt')} padding>
         <Button onClick={showWarnToast} type="info" className="demo-margin-right">
@@ -139,20 +145,24 @@ export default function Demo() {
         </Button>
       </DemoBlock>
       <DemoBlock title={Strings.getLang('position')} padding>
-        <Button onClick={showBottomToast} className="demo-margin-right" type="primary">
-          {Strings.getLang('bottom')}
-        </Button>
-        <Button onClick={showTopToast} type="primary">
-          {Strings.getLang('top')}
-        </Button>
+        <DemoRow>
+          <Button onClick={showBottomToast} className="demo-margin-right" type="primary">
+            {Strings.getLang('bottom')}
+          </Button>
+          <Button onClick={showTopToast} type="primary">
+            {Strings.getLang('top')}
+          </Button>
+        </DemoRow>
       </DemoBlock>
       <DemoBlock title={Strings.getLang('customColor')} padding>
-        <Button onClick={showColorToast} className="demo-margin-right" type="primary">
-          {Strings.getLang('textPrompt')}
-        </Button>
-        <Button onClick={showSuccessColorToast} type="primary">
-          {Strings.getLang('success')}
-        </Button>
+        <DemoRow>
+          <Button onClick={showColorToast} className="demo-margin-right" type="primary">
+            {Strings.getLang('textPrompt')}
+          </Button>
+          <Button onClick={showSuccessColorToast} type="primary">
+            {Strings.getLang('success')}
+          </Button>
+        </DemoRow>
       </DemoBlock>
       <Toast id="smart-toast" />
     </>
