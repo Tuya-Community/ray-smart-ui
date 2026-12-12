@@ -194,7 +194,7 @@ export default function Demo() {
         >
           {list.map(item => (
             <Checkbox key={item} name={item} dataName={item} customClass="demo-checkbox">
-              {Strings.getLang('checkbox')} {item}
+              {`${Strings.getLang('checkbox')} ${item}`}
             </Checkbox>
           ))}
         </CheckboxGroup>
@@ -208,7 +208,7 @@ export default function Demo() {
         >
           {list.map(item => (
             <Checkbox key={item} name={item} dataName={item} customClass="demo-checkbox">
-              {Strings.getLang('checkbox')} {item}
+              {`${Strings.getLang('checkbox')} ${item}`}
             </Checkbox>
           ))}
         </CheckboxGroup>
@@ -218,7 +218,7 @@ export default function Demo() {
         <CheckboxGroup value={result2} max={2} onChange={event => setResult2(event.detail)}>
           {list.map(item => (
             <Checkbox key={item} name={item} dataName={item} customClass="demo-checkbox">
-              {Strings.getLang('checkbox')} {item}
+              {`${Strings.getLang('checkbox')} ${item}`}
             </Checkbox>
           ))}
         </CheckboxGroup>
