@@ -35,11 +35,11 @@ function horizontalSliderProps(props) {
   const parcelMargin = pixelLength(props.parcel ? props.parcelMargin ?? 0 : 0);
   if (track === undefined || thumb === undefined || parcelMargin === undefined) return props;
 
-  // Keep the native touch root intact and center it in the WebView flow height.
+  // A negative bottom margin lets the following sibling cover the touch root.
   const margin = (track - thumb) / 2 - parcelMargin;
   return margin === 0 ? props : {
     ...props,
-    style: { ...style, marginTop: margin, marginBottom: margin },
+    style: { ...style, marginTop: margin, marginBottom: Math.max(0, margin) },
   };
 }
 

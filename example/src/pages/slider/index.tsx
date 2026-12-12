@@ -6,7 +6,7 @@ import Strings from '../../i18n';
 import styles from './index.module.less';
 
 export default function Demo() {
-  const renderer = useSmartUIRenderer();
+  const native = useSmartUIRenderer() === 'native';
   const [value, setValue] = React.useState(30);
   const [value2, setValue2] = React.useState(30);
   const [value3, setValue3] = React.useState(30);
@@ -15,7 +15,7 @@ export default function Demo() {
   const [value6, setValue6] = React.useState(30);
   const [value1, onChange1] = React.useState([20, 60]);
   return (
-    <View className={renderer === 'native' ? styles.nativeSliderDemo : undefined}>
+    <View className={native ? styles.nativeSliderDemo : undefined}>
       <DemoBlock padding title={Strings.getLang('standardSlider')}>
         <Slider
           maxTrackHeight="4px"
@@ -26,7 +26,11 @@ export default function Demo() {
           onAfterChange={value => setValue(value)}
         />
       </DemoBlock>
-      <DemoBlock padding title={Strings.getLang('intervalSlider')}>
+      <DemoBlock
+        className={native ? styles.afterStandard : undefined}
+        padding
+        title={Strings.getLang('intervalSlider')}
+      >
         <Slider
           value={value2}
           onAfterChange={value => setValue2(value)}
@@ -44,7 +48,11 @@ export default function Demo() {
           max={100}
         />
       </DemoBlock>
-      <DemoBlock padding title={Strings.getLang('intervalSlide2')}>
+      <DemoBlock
+        className={native ? styles.afterInterval : undefined}
+        padding
+        title={Strings.getLang('intervalSlide2')}
+      >
         <Slider
           isShowTicks
           step={30}
@@ -95,7 +103,11 @@ export default function Demo() {
           }}
         />
       </DemoBlock>
-      <DemoBlock padding title={Strings.getLang('dragTheSlider')}>
+      <DemoBlock
+        className={native ? styles.afterWideTrack : undefined}
+        padding
+        title={Strings.getLang('dragTheSlider')}
+      >
         <Slider
           parcel
           parcelMargin={2}

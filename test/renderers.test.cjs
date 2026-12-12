@@ -220,7 +220,7 @@ test('WebView Slider bundles its inner control without the native gesture', asyn
 });
 
 
-test('horizontal Lynx Slider occupies the WebView track height without shrinking its touch box', () => {
+test('horizontal Lynx Slider centers the rail and retains the lower touch clearance', () => {
   const { nativeSliderProps } = require('../lynx/lib/common/nativeReactProps');
   const cases = [
     [{}, -12],
@@ -234,7 +234,7 @@ test('horizontal Lynx Slider occupies the WebView track height without shrinking
   for (const [input, margin] of cases) {
     const adapted = nativeSliderProps(input);
     assert.deepEqual(adapted, {
-      ...input, style: { ...input.style, marginTop: margin, marginBottom: margin },
+      ...input, style: { ...input.style, marginTop: margin, marginBottom: Math.max(0, margin) },
     });
   }
   for (const props of [
