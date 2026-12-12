@@ -122,6 +122,10 @@ Notify 宿主按实际使用静态挂载在边界内：
 
 只调用 NotifyInstance 而不挂载同页面宿主不会显示。业务可通过 `useSmartUIRenderer()` 获取当前 Context 的 `native / webview`，用于业务自己的渲染分支。
 
+### 关系组件的首帧
+
+在 `renderer="native"` 的页面上，父子都使用 Ray 的 Lynx 包装时，Radio、Checkbox 和 GridItem 会在首帧读取父级数据。后续父级属性变化和 GridItem 顺序仍通过组件关系同步。直接使用 miniapp 组件时沿用原有关系同步，现有业务写法无需调整。
+
 ## 验证
 
 组件库：`yarn build` → `yarn test` → `yarn verify:package` → `npm pack --ignore-scripts --dry-run`。prepack / prepublishOnly 会拦截缺失构建产物，发布前不会静默补编译。归档必须带 `es`、`lib`、`webview`、`lynx`、`config.cjs`、类型及清单。

@@ -20,6 +20,7 @@ function runtime({ renderHosts = false } = {}) {
         return { getCurrentPages: () => pages, View: renderHosts ? 'div' : ({ children }) => children };
       }
       if (request === './index' || request === '../renderer') return modules.context;
+      if (request === './relation-props') return modules.relations;
       if (request === '../dialog') return { Dialog: props => renderHosts ? React.createElement('smart-dialog', props) : null };
       if (request === '../toast') return { Toast: props => renderHosts ? React.createElement('smart-toast', props) : null };
       return require(request);
@@ -28,6 +29,7 @@ function runtime({ renderHosts = false } = {}) {
     return output.exports;
   };
   const context = load('context', 'src/renderer/index.ts');
+  load('relations', 'src/renderer/relation-props.tsx');
   const select = load('select', 'src/renderer/select.tsx');
   const page = load('page', 'src/smart-ui-page/index.tsx');
   return { ...context, ...select, ...page, pages: value => { pages = value; } };
@@ -197,4 +199,44 @@ test('vertical parcel Slider keeps a visible native minimum without changing Web
   assert.equal(nativeSliderProps(custom), custom);
   assert.match(fs.readFileSync(path.join(root, 'lynx/lib/slider/index.js'), 'utf8'), /nativeSliderProps/);
   assert.doesNotMatch(fs.readFileSync(path.join(root, 'webview/lib/slider/index.js'), 'utf8'), /nativeSliderProps/);
+});
+
+test('native relation wrappers pass nearest parent defaults, keep private fields out of WebView, and preserve standalone props', () => {
+  const r = runtime();
+  const calls = [];
+  const component = name => r.selectComponent(
+    props => { if (props.id) calls.push([props.id, props.lynxParentProps]); return props.children ?? null; },
+    props => { if (props.id) calls.push([props.id, props.lynxParentProps]); return props.children ?? null; },
+    name
+  );
+  const [RadioGroup, Radio, CheckboxGroup, Checkbox, Grid, GridItem] =
+    ['RadioGroup', 'Radio', 'CheckboxGroup', 'Checkbox', 'Grid', 'GridItem'].map(component);
+  const h = React.createElement;
+  renderToStaticMarkup(h(r.SmartUIPage, { renderer: 'native' },
+    h(RadioGroup, { value: 'outer', disabled: true },
+      h(Radio, { id: 'radio-outer' }),
+      h(RadioGroup, { value: 'inner', preventDefault: true, direction: 'horizontal' },
+        h(Radio, { id: 'radio-inner' })),
+      h(RadioGroup, { renderMode: 'webview' },
+        h(Radio, { id: 'different-parent-renderer' }))),
+    h(CheckboxGroup, { value: ['a'], direction: 'horizontal' },
+      h(Checkbox, { id: 'selected', dataName: 'a' }),
+      h(Checkbox, { id: 'unselected', 'data-name': 'b' })),
+    h(Grid, { columnNum: 2, gutter: '8px', border: false },
+      h(GridItem, { id: 'grid-item' }),
+      h(GridItem, { id: 'webview-child', renderMode: 'webview' })),
+    h(Radio, { id: 'standalone' })));
+  renderToStaticMarkup(h(Grid, { renderMode: 'lynx' }, h(GridItem, { id: 'webview-page', renderMode: 'lynx' })));
+  assert.deepEqual(calls, [
+    ['radio-outer', { value: 'outer', parentDisabled: true, direction: '', preventDefault: false }],
+    ['radio-inner', { value: 'inner', parentDisabled: false, direction: 'horizontal', preventDefault: true }],
+    ['different-parent-renderer', undefined],
+    ['selected', { value: true, parentDisabled: false, direction: 'horizontal' }],
+    ['unselected', { value: false, parentDisabled: false, direction: 'horizontal' }],
+    ['grid-item', { columnNum: 2, border: false, gutter: '8px', center: true, square: false,
+      direction: '', clickable: false, iconSize: '', reverse: false }],
+    ['webview-child', undefined],
+    ['standalone', undefined],
+    ['webview-page', undefined],
+  ]);
 });

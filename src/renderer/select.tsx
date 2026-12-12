@@ -1,6 +1,7 @@
 import React from 'react';
 import { getCurrentPages } from '@ray-js/ray';
 import { useSmartUIRenderer, resolveInstanceRenderer } from './index';
+import { withRelationProps } from './relation-props';
 
 type Component = React.ElementType;
 type Props = Record<string, any>;
@@ -40,8 +41,7 @@ function sliderProps(props: Props) {
 }
 
 export function selectComponent(webview: Component, lynx: Component, name: string) {
-  const Selected = React.forwardRef<unknown, Props>((props, ref) => {
-    const pageIsLynx = useSmartUIRenderer() === 'native';
+  const render = withRelationProps(name, (props, ref, pageIsLynx) => {
     const { renderMode, ...rest } = props;
     const native = renderMode ? renderMode === 'lynx' : pageIsLynx;
     const Target = native ? lynx : webview;
@@ -52,6 +52,10 @@ export function selectComponent(webview: Component, lynx: Component, name: strin
       ...(native ? nativeSlotMetadata(rest) : {}),
       ...(ref == null ? {} : { ref }),
     });
+  });
+  const Selected = React.forwardRef<unknown, Props>((props, ref) => {
+    const pageIsLynx = useSmartUIRenderer() === 'native';
+    return render(props, ref, pageIsLynx);
   });
   Selected.displayName = `SmartUI(${name})`;
   if (name === 'Slider') {
