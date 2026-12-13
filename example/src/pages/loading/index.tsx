@@ -1,7 +1,7 @@
 import React from 'react';
 import { Loading } from '@ray-js/smart-ui';
 import { View } from '@ray-js/ray';
-import { DemoBlock } from '@/components';
+import { DemoBlock, DemoRow } from '@/components';
 import styles from './index.module.less';
 import Strings from '../../i18n';
 
@@ -23,15 +23,19 @@ export default function Demo() {
         </View>
       </DemoBlock>
       <DemoBlock title={Strings.getLang('loadingCopy')} padding>
-        <Loading size="24px">{Strings.getLang('inloading')}</Loading>
-        <Loading color="var(--app-B1-N1)" iconColor="#1989FA" size="24px">
-          {Strings.getLang('inloading')}
-        </Loading>
+        <DemoRow className={styles.copyRow}>
+          <Loading size="24px">{Strings.getLang('inloading')}</Loading>
+          <Loading color="var(--app-B1-N1)" iconColor="#1989FA" size="24px">
+            {Strings.getLang('inloading')}
+          </Loading>
+        </DemoRow>
       </DemoBlock>
       <DemoBlock title={Strings.getLang('verticalArrangement')} padding>
-        <Loading size="24px" vertical>
-          {Strings.getLang('inloading')}
-        </Loading>
+        <DemoRow>
+          <Loading size="24px" vertical>
+            {Strings.getLang('inloading')}
+          </Loading>
+        </DemoRow>
       </DemoBlock>
     </>
   );

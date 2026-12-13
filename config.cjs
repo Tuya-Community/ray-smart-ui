@@ -12,7 +12,7 @@ function namedImportsPlugin(entryRoot) {
   return {
     name: 'smart-ui-named-imports',
     setup(build) {
-      build.onResolve({ filter: new RegExp(`^(?:@ray-js/smart-ui(?:/(?:es|lib)(?:/index(?:\\.js)?)?)?|${escaped}(?:/(?:es|lib)/index(?:\\.js)?)?)$`) }, args => {
+      build.onResolve({ filter: new RegExp(`^(?:@ray-js/smart-ui(?:/(?:es|lib)(?:/index(?:\\.js)?)?)?|${escaped}(?:/(?:es|lib)(?:/index(?:\\.js)?)?)?)$`) }, args => {
         if (args.kind !== 'import-statement' || !fs.existsSync(args.importer)) return undefined;
         const ast = ts.createSourceFile(args.importer, fs.readFileSync(args.importer, 'utf8'), ts.ScriptTarget.Latest, true);
         const names = new Set();
@@ -88,7 +88,8 @@ function withSmartUI(config = {}, options = {}) {
   if (!['all', 'page'].includes(registration)) {
     throw new Error(`Unsupported Smart UI registration: ${registration}`);
   }
-  const entryRoot = mode === 'webview' ? path.join(__dirname, 'webview') : __dirname;
+  const entryRoot = path.join(__dirname, mode);
+  const entries = path.join(entryRoot, 'es');
   const sdkRoot = path.dirname(require.resolve('@tuya/miniapp-smart-ui/package.json'));
   const previous = config.esbuildConfig;
   const plugins = (config.plugins || []).filter(
@@ -102,7 +103,11 @@ function withSmartUI(config = {}, options = {}) {
     importTransformer: [...(config.importTransformer || []).filter(value => value.libraryName !== '@ray-js/smart-ui'), SmartUIAutoImport],
     resolveAlias: {
       ...(config.resolveAlias || {}),
-      '@ray-js/smart-ui': entryRoot,
+      // Raypack resolves aliases as directories, bypassing package exports.
+      // Keep SDK subpaths on the same page context as named imports.
+      '@ray-js/smart-ui/es': entries,
+      '@ray-js/smart-ui/lib': entries,
+      '@ray-js/smart-ui': entries,
       '@tuya/miniapp-smart-ui': sdkRoot,
       // Older SDK consumers still use this name; both names resolve one SDK.
       '@tuya-miniapp/smart-ui': sdkRoot,
@@ -153,7 +158,8 @@ function checkSmartUIHosts(dist, options = {}) {
       );
       assert.ok(
         entry,
-        `${route}: missing ${native ? 'Lynx' : 'WebView'} ${host} host registration`
+        `${route}: missing ${native ? 'Lynx' : 'WebView'} ${host} host registration` +
+          (native ? '. Check withSmartUI(config) from @ray-js/smart-ui/config and SmartUIPage.' : '')
       );
       assert.ok(
         fs.existsSync(path.join(dist, entry.replace(/^\//, '') + '.json')),

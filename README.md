@@ -6,7 +6,15 @@ English | [简体中文](./README-zh_CN.md)
 
 ## WebView and Lynx
 
-For page-scoped WebView/Lynx rendering, build configuration and instance APIs, see the [Lynx integration guide](README-LYNX.md). These APIs require a version containing this implementation; the previously published Ray Canary does not include them.
+The default entry and component subpaths use WebView only. Existing WebView projects can keep their imports and Ray configuration.
+
+**Lynx projects must use `withSmartUI` in `ray.config.ts`**, including projects upgrading from a Lynx prerelease. Wrap the existing Ray configuration and pass the page's renderer to `SmartUIPage`. See the [Lynx integration guide](README-LYNX.md) for page registration and instance APIs.
+
+```ts
+import { withSmartUI } from '@ray-js/smart-ui/config';
+
+export default withSmartUI(existingRayConfig);
+```
 
 
 ## Introduction
@@ -45,7 +53,7 @@ export default function Demo() {
 }
 ```
 
-## Dynamic On-Demand Import (Recommended)
+## Dynamic On-Demand Import for WebView
 Considering the project's on-demand introduction and overall size issues, the above import method will lead to some component style file residuals affecting the package size. Therefore, we recommend using the on-demand import plugin, which will automatically parse `import { Button } from '@ray-js/smart-ui';` into `import { Button } from '@ray-js/smart-ui/es/button';`.
 
 1. Environment Requirements

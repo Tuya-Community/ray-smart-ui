@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Radio, RadioGroup, CellGroup, Cell, Image } from '@ray-js/smart-ui';
-import { DemoBlock } from '@/components';
+import { DemoBlock, DemoRow } from '@/components';
 import { showModal } from '@ray-js/ray';
 import Strings from '../../i18n';
 import './index.less';
@@ -66,36 +66,76 @@ export default function Demo() {
     <>
       <DemoBlock title={Strings.getLang('basicUsage')}>
         <RadioGroup value={radioBasic} data-key="radioBasic" onChange={onChange}>
-          <Radio name="1" customClass="demo-radio-inline" />
-          <Radio name="2" customClass="demo-radio-inline" />
+          <DemoRow>
+            <Radio name="1" customClass="demo-radio-inline" labelClass="demo-row-empty-label" />
+            <Radio name="2" customClass="demo-radio-inline" labelClass="demo-row-empty-label" />
+          </DemoRow>
         </RadioGroup>
       </DemoBlock>
 
       <DemoBlock title={Strings.getLang('disabledStatus')}>
         <RadioGroup disabled value={radioDisabled} data-key="radioDisabled" onChange={onChange}>
-          <Radio name="1" customClass="demo-radio-inline" />
-          <Radio name="2" customClass="demo-radio-inline" />
+          <DemoRow>
+            <Radio name="1" customClass="demo-radio-inline" labelClass="demo-row-empty-label" />
+            <Radio name="2" customClass="demo-radio-inline" labelClass="demo-row-empty-label" />
+          </DemoRow>
         </RadioGroup>
       </DemoBlock>
 
       <DemoBlock title={Strings.getLang('customShape')}>
         <RadioGroup value={radioShape} data-key="radioShape" onChange={onChange}>
-          <Radio name="1" shape="square" customClass="demo-radio-inline" />
-          <Radio name="2" shape="square" customClass="demo-radio-inline" />
+          <DemoRow>
+            <Radio
+              name="1"
+              shape="square"
+              customClass="demo-radio-inline"
+              labelClass="demo-row-empty-label"
+            />
+            <Radio
+              name="2"
+              shape="square"
+              customClass="demo-radio-inline"
+              labelClass="demo-row-empty-label"
+            />
+          </DemoRow>
         </RadioGroup>
       </DemoBlock>
 
       <DemoBlock title={Strings.getLang('customColor')}>
         <RadioGroup value={radioColor} data-key="radioColor" onChange={onChange}>
-          <Radio name="1" customClass="demo-radio-inline" checkedColor="#10D0D0" />
-          <Radio name="2" customClass="demo-radio-inline" checkedColor="#10D0D0" />
+          <DemoRow>
+            <Radio
+              name="1"
+              customClass="demo-radio-inline"
+              labelClass="demo-row-empty-label"
+              checkedColor="#10D0D0"
+            />
+            <Radio
+              name="2"
+              customClass="demo-radio-inline"
+              labelClass="demo-row-empty-label"
+              checkedColor="#10D0D0"
+            />
+          </DemoRow>
         </RadioGroup>
       </DemoBlock>
 
       <DemoBlock title={Strings.getLang('customSize')}>
         <RadioGroup value={radioSize} data-key={radioSize} onChange={onChange}>
-          <Radio name="1" iconSize="28px" customClass="demo-radio-inline" />
-          <Radio name="2" iconSize="28px" customClass="demo-radio-inline" />
+          <DemoRow>
+            <Radio
+              name="1"
+              iconSize="28px"
+              customClass="demo-radio-inline"
+              labelClass="demo-row-empty-label"
+            />
+            <Radio
+              name="2"
+              iconSize="28px"
+              customClass="demo-radio-inline"
+              labelClass="demo-row-empty-label"
+            />
+          </DemoRow>
         </RadioGroup>
       </DemoBlock>
 

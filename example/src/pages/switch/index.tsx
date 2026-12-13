@@ -1,7 +1,7 @@
 import React from 'react';
 import { CellGroup, Switch, Cell, DialogInstance, Dialog, ConfigProvider } from '@ray-js/smart-ui';
 import { View } from '@ray-js/ray';
-import { DemoBlock } from '@/components';
+import { DemoBlock, DemoRow } from '@/components';
 import Strings from '../../i18n';
 
 export default function Demo() {
@@ -21,40 +21,48 @@ export default function Demo() {
     <View>
       <Dialog id="smart-dialog" />
       <DemoBlock padding title={Strings.getLang('basicUsage')}>
-        <Switch
-          checked={value}
-          onChange={event => {
-            onChange(event.detail);
-          }}
-        />
-        <View style={{ marginLeft: 24, display: 'inline' }}>
-          <Switch
-            checked={!value}
-            onChange={event => {
-              onChange(event.detail);
-            }}
-          />
-        </View>
+        <DemoRow>
+          <View>
+            <Switch
+              checked={value}
+              onChange={event => {
+                onChange(event.detail);
+              }}
+            />
+          </View>
+          <View style={{ marginLeft: 24 }}>
+            <Switch
+              checked={!value}
+              onChange={event => {
+                onChange(event.detail);
+              }}
+            />
+          </View>
+        </DemoRow>
       </DemoBlock>
       <DemoBlock padding title={Strings.getLang('switchLabel')}>
-        <Switch
-          checked={value}
-          activeText={Strings.getLang('switchLabel_on')}
-          inactiveText={Strings.getLang('switchLabel_off')}
-          onChange={event => {
-            onChange(event.detail);
-          }}
-        />
-        <View style={{ marginLeft: 24, display: 'inline' }}>
-          <Switch
-            checked={!value}
-            activeText={Strings.getLang('switchLabel_on')}
-            inactiveText={Strings.getLang('switchLabel_off')}
-            onChange={event => {
-              onChange(event.detail);
-            }}
-          />
-        </View>
+        <DemoRow>
+          <View>
+            <Switch
+              checked={value}
+              activeText={Strings.getLang('switchLabel_on')}
+              inactiveText={Strings.getLang('switchLabel_off')}
+              onChange={event => {
+                onChange(event.detail);
+              }}
+            />
+          </View>
+          <View style={{ marginLeft: 24 }}>
+            <Switch
+              checked={!value}
+              activeText={Strings.getLang('switchLabel_on')}
+              inactiveText={Strings.getLang('switchLabel_off')}
+              onChange={event => {
+                onChange(event.detail);
+              }}
+            />
+          </View>
+        </DemoRow>
         <ConfigProvider
           themeVars={{
             switchLabelFontSize: '10px',
@@ -65,24 +73,28 @@ export default function Demo() {
               marginTop: 32,
             }}
           >
-            <Switch
-              checked={value}
-              activeText={Strings.getLang('show')}
-              inactiveText={Strings.getLang('hide')}
-              onChange={event => {
-                onChange(event.detail);
-              }}
-            />
-            <View style={{ marginLeft: 24, display: 'inline' }}>
-              <Switch
-                checked={!value}
-                activeText={Strings.getLang('show')}
-                inactiveText={Strings.getLang('hide')}
-                onChange={event => {
-                  onChange(event.detail);
-                }}
-              />
-            </View>
+            <DemoRow>
+              <View>
+                <Switch
+                  checked={value}
+                  activeText={Strings.getLang('show')}
+                  inactiveText={Strings.getLang('hide')}
+                  onChange={event => {
+                    onChange(event.detail);
+                  }}
+                />
+              </View>
+              <View style={{ marginLeft: 24 }}>
+                <Switch
+                  checked={!value}
+                  activeText={Strings.getLang('show')}
+                  inactiveText={Strings.getLang('hide')}
+                  onChange={event => {
+                    onChange(event.detail);
+                  }}
+                />
+              </View>
+            </DemoRow>
           </View>
         </ConfigProvider>
       </DemoBlock>

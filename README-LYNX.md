@@ -2,19 +2,49 @@
 
 本版本由 `@ray-js/smart-ui` 统一提供 React 接口、WebView/Lynx 分流、页面宿主和构建配置。底层 `@tuya/miniapp-smart-ui` 与 Slider 由包装层精确依赖，业务只安装包装层。
 
+
+## 同行排列按钮和标签
+
+Lynx 没有 WebView 的 inline 流式布局。Button、Tag 等组件可以按内容收窄，同组组件需要并排时，请在业务页面用一层容器包住它们，并为容器设置以下样式：
+
+```css
+.actions {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+}
+```
+
+其中 `flex-wrap: wrap` 用于空间不足时换行。只需单行时可以省略。
+
+### 让动态文字保持同行
+
+在 Ray JSX 中，`<View>内容 {n}</View>` 里的固定文字和表达式会生成相邻的文本节点。Lynx 可能把这两段文字排成两行。需要同行显示时，可以用模板字符串生成一个文本值，或把整段文字放进同一个 `Text`：
+
+```tsx
+import { Text, View } from '@ray-js/ray';
+
+const withTemplate = <View>{`内容 ${n}`}</View>;
+const withText = <View><Text>内容{n}</Text></View>;
+```
+
+需要保留固定文字与变量之间的空格时，推荐模板字符串。
+
 ## 安装
 
 ```bash
 yarn add --exact @ray-js/smart-ui@<已发布且包含本文接口的版本>
 ```
 
-`2.13.7-canary.bcodex-pr-240-ray-canary.s6a37075.44710305558.1` 尚不包含这些接口，不可用它代替本次新包。当前源码候选版本是 `2.13.7-lynx.2`，未发布 npm；本地可先 `yarn build`、`npm pack --ignore-scripts`，将生成的 tgz 放入业务仓库，再 `yarn add --exact file:vendor/<实际文件名>.tgz`。安装后的包自带所有产物，业务构建无需访问组件库源码。
-
-本分支精确依赖的 Slider `1.0.0` 和底层 Smart UI Canary 均已在 npmjs 公开发布。
+本地联调时，可以用匹配的底层组件包构建 Ray 包，再用 `npm pack --ignore-scripts` 生成 tgz。业务可通过 `yarn add --exact file:vendor/<实际文件名>.tgz` 安装归档，构建只需能解析包装层声明的依赖。
 
 已有第三方 SDK 间接依赖包装层时，可在业务 resolutions 里统一包装层版本，防止出现第二份 React Context。业务不用再声明底层 SDK 的直接依赖或额外版本覆盖。若暂存旧 Slider resolution，核对它与本包锁定版本相同。
 
-## 一次构建配置
+## 选择构建入口
+
+包根、组件子路径和 `es`、`lib` 下的组件入口默认只引入 WebView 实现。已有 WebView 项目可以保留原来的导入和 Ray 配置，包括单独使用 `SmartUIAutoImport` 的项目。
+
+**只要有页面使用 Lynx，就必须在 `ray.config.ts` 中接入 `withSmartUI`**。从允许零配置使用 Lynx 的预发布版升级时也要接入，包括通过第三方 SDK 使用组件的项目。只设置页面的 `renderer`、传入 `renderMode="lynx"` 或只配置按需导入都无法引入 Lynx 实现。
 
 ```ts
 import { withSmartUI } from '@ray-js/smart-ui/config';
@@ -22,17 +52,19 @@ import { withSmartUI } from '@ray-js/smart-ui/config';
 export default withSmartUI(existingRayConfig);
 ```
 
-`withSmartUI` 保留现有配置、别名和 esbuild hook，接入官方按需导入、间接 SDK 根具名导入收窄，以及新旧底层包名的统一解析。默认混合模式保留两种实现。纯 WebView 对照构建可用：
+未接入时，开发环境下的 `<SmartUIPage renderer="native">` 和 `renderMode="lynx"` 会抛出接入提示。只在页面配置里写 `renderer: 'native'` 时，普通组件也会在宿主提供页面配置清单时检查该声明。清单属于宿主内部实现，发布前请用下文的 `checkSmartUIHosts` 检查构建产物。
+
+`withSmartUI` 保留现有配置、别名和 esbuild hook，接入官方按需导入、间接 SDK 根具名导入收窄，以及新旧底层包名的统一解析。接入后的默认混合模式保留两种实现。纯 WebView 项目如需同时启用按需导入，可用以下配置。
 
 ```ts
 export default withSmartUI(existingRayConfig, { renderer: 'webview' });
 ```
 
-此选项只决定组件实现图，不能替代页面自身 renderer 配置。不要手动 alias 整个底层包到 `/lynx`；不要添加 generated 类型路径、复制 bridge 脚本或修改 node_modules。
+此选项只决定组件实现图，不能替代页面自身 renderer 配置。不要手动 alias 整个底层包到 `/lynx`；按页面配置 renderer，并通过包装层的公开入口使用组件。
 
 ### 按页面渲染器注册组件
 
-默认（`registration: 'all'`）每个页面的 `usingComponents` 同时注册 WebView（`dist`）与 Lynx（`lynx/dist`）两套 Smart UI 组件：Lynx 页面的 bundle 会编入 WebView 版模板与样式，WebView 页面也会带上 Lynx 版组件的样式。混合构建可改为只注册本页渲染器对应的一套：
+混合构建默认使用 `registration: 'all'`。每个页面的 `usingComponents` 同时注册 WebView（`dist`）与 Lynx（`lynx/dist`）两套 Smart UI 组件。Lynx 页面的 bundle 会编入 WebView 版模板与样式，WebView 页面也会带上 Lynx 版组件的样式。需要按页面渲染器只注册一套组件时，使用以下配置。
 
 ```ts
 export default withSmartUI(existingRayConfig, { registration: 'page' });
@@ -63,9 +95,17 @@ export default function Page() {
 }
 ```
 
-配置没有 renderer 字段时，可省略边界的 renderer（默认 WebView），或在配置中显式声明 `renderer: 'webview' as const`。包装已有 HOC 时保留其 props、ref 与初始化。所有需要命令式提示的主包/分包页面都使用静态边界；不要只靠 App 运行时插件注入。边界不创建布局 View，只提供 Context，挂载 `smart-dialog`、`smart-toast` 并登记当前页模式；卸载只清理自己的登记，隐藏页面保留登记以支持显式 context 调用。
+配置没有 renderer 字段时，可省略边界的 renderer（默认 WebView），或在配置中显式声明 `renderer: 'webview' as const`。包装已有 HOC 时保留其 props、ref 与初始化。所有需要命令式提示的主包/分包页面都使用静态边界；不要只靠 App 运行时插件注入。边界提供 Context，挂载 `smart-dialog`、`smart-toast` 并登记当前页模式；卸载只清理自己的登记，隐藏页面保留登记以支持显式 context 调用。
 
 可选 `route` 应为无前导 `/` 的真实路由；通常无需传入，边界首次挂载捕获当前页面。特殊宿主初始化阶段尚取不到页面时，应传 `route` 或真实页面 `context`，避免实例找不到归属。不要在同一页面重复挂载边界或保留同 id 的 App 宿主。
+
+### Lynx 页面根布局
+
+Ray 页面交给 Lynx 渲染时，页面根的直接子节点达到 15 个就可能漏渲染。直接用 Ray 的 Lynx 页面应以一个 `View` 作为内容的根容器，避免在页面根平铺 15 个或更多节点。使用 `SmartUIPage` 的页面可以在边界内用一个 `View` 归拢业务内容，边界继续挂载 Dialog 和 Toast 宿主。
+
+在 Lynx 下，`SmartUIPage` 将内置的 Dialog 和 Toast 放进一个零尺寸的绝对定位容器。这两个宿主合计占用一个页面根节点，业务内容仍按原来的层级渲染。业务显式挂载的 Notify 如果与内容同级，也计入根节点总数。
+
+增加容器后，检查满高 `ScrollView` 的视口高度、长页滚动范围和固定底栏位置。需要保留 `height: 100%` 的 `ScrollView` 时，可以让它留在页面根，仅合并其余同级内容，确保根节点数低于触发阈值。
 
 ## 组件和实例沿用原 API
 
@@ -88,9 +128,13 @@ Notify 宿主按实际使用静态挂载在边界内：
 
 只调用 NotifyInstance 而不挂载同页面宿主不会显示。业务可通过 `useSmartUIRenderer()` 获取当前 Context 的 `native / webview`，用于业务自己的渲染分支。
 
+### 关系组件的首帧
+
+在 `renderer="native"` 的页面上，父子都使用 Ray 的 Lynx 包装时，Radio、Checkbox 和 GridItem 会在首帧读取父级数据。后续父级属性变化和 GridItem 顺序仍通过组件关系同步。直接使用 miniapp 组件时沿用原有关系同步，现有业务写法无需调整。
+
 ## 验证
 
-组件库：`yarn build` → `yarn test` → `yarn verify:package` → `npm pack --ignore-scripts --dry-run`。prepack / prepublishOnly 会拦截缺失构建产物，发布前不会静默补编译。归档必须带 `es`、`lib`、`webview`、`lynx`、`config.cjs`、类型及清单。
+组件库：`yarn build` → `yarn test` → `yarn verify:package` → `npm pack --ignore-scripts --dry-run`。prepack / prepublishOnly 会拦截缺失构建产物，发布前不会静默补编译。归档必须带 `es`、`lib`、`webview`、`mixed`、`lynx`、`config.cjs`、类型及清单。
 
 业务 Ray 编译完成后，检查页面宿主注册：
 
