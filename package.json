@@ -1,6 +1,6 @@
 {
   "name": "@ray-js/smart-ui",
-  "version": "2.13.7-lynx.4",
+  "version": "2.13.7-lynx.6",
   "description": "轻量、可靠的 Ray 面板小程序 UI 组件库",
   "keywords": [
     "@ray-js/smart-ui",
@@ -91,7 +91,7 @@
   },
   "dependencies": {
     "@ray-js/components-ty-slider": "1.0.0",
-    "@tuya/miniapp-smart-ui": "2.13.7-lynx.0",
+    "@tuya/miniapp-smart-ui": "2.13.7-lynx.2",
     "lodash-es": "^4.17.21",
     "typescript": "^4.9.5"
   },
