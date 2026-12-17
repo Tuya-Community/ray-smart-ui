@@ -1,5 +1,16 @@
 # 更新日志
 
+## v2.13.9 (2026-12-17)
+
+### Bug Fixes 🐛
+
+- nav-bar：修复旧版 minipack 构建时无法解析 Duo 胶囊对齐样式的问题（[PR #250](https://github.com/Tuya-Community/miniapp-smart-ui/pull/250)）。
+- tabs：修复 iOS 首次进入页面时选中下划线偶发偏移（[PR #257](https://github.com/Tuya-Community/miniapp-smart-ui/pull/257)）。
+- index-bar：首次布局未就绪时重新测量锚点，修复滚动时吸顶及高亮异常（[PR #254](https://github.com/Tuya-Community/miniapp-smart-ui/pull/254)）。
+- picker：修复首次拖动失效、重复下发相同选项时的惯性滚动卡顿，以及选项变化后停到失效位置的问题。短拖松手后，仅更新选项文案会保留吸附动画（[PR #255](https://github.com/Tuya-Community/miniapp-smart-ui/pull/255)、[PR #258](https://github.com/Tuya-Community/miniapp-smart-ui/pull/258)）。
+- switch：修正中英文文档中的受控状态示例（[PR #248](https://github.com/Tuya-Community/miniapp-smart-ui/pull/248)）。
+- bottom-sheet：修复拖拽后关闭再打开时的高度，重开时恢复初始档位或内容自然高度（[PR #253](https://github.com/Tuya-Community/miniapp-smart-ui/pull/253)）。
+
 ## v2.13.8 (2026-12-8)
 
 ### Features ✨

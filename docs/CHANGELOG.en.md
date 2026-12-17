@@ -1,5 +1,16 @@
 # Changelog
 
+## v2.13.9 (2026-12-17)
+
+### Bug Fixes 🐛
+
+- nav-bar: Fix build failures when older minipack versions parse Duo capsule-alignment styles ([PR #250](https://github.com/Tuya-Community/miniapp-smart-ui/pull/250)).
+- tabs: Fix intermittent underline misalignment on initial page entry on iOS ([PR #257](https://github.com/Tuya-Community/miniapp-smart-ui/pull/257)).
+- index-bar: Retry anchor measurements when the initial layout is incomplete to fix incorrect sticky headers and highlighting ([PR #254](https://github.com/Tuya-Community/miniapp-smart-ui/pull/254)).
+- picker: Fix an unresponsive first drag, interrupted inertial scrolling when identical options are supplied again, and stale snap targets after options change. Keep the snap animation running when only option labels change after a short drag ([PR #255](https://github.com/Tuya-Community/miniapp-smart-ui/pull/255), [PR #258](https://github.com/Tuya-Community/miniapp-smart-ui/pull/258)).
+- switch: Correct the controlled-state examples in the Chinese and English documentation ([PR #248](https://github.com/Tuya-Community/miniapp-smart-ui/pull/248)).
+- bottom-sheet: Restore the configured initial snap height or the content’s natural height when reopening after a drag ([PR #253](https://github.com/Tuya-Community/miniapp-smart-ui/pull/253)).
+
 ## v2.13.8 (2026-12-8)
 
 ### Features ✨
