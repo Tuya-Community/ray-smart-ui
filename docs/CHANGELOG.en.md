@@ -1,5 +1,26 @@
 # Changelog
 
+## v2.13.9 (2026-12-17)
+
+### Bug Fixes 🐛
+
+- nav-bar: Fix build failures when older minipack versions parse Duo capsule-alignment styles ([PR #250](https://github.com/Tuya-Community/miniapp-smart-ui/pull/250)).
+- tabs: Fix intermittent underline misalignment on initial page entry on iOS ([PR #257](https://github.com/Tuya-Community/miniapp-smart-ui/pull/257)).
+- index-bar: Retry anchor measurements when the initial layout is incomplete to fix incorrect sticky headers and highlighting ([PR #254](https://github.com/Tuya-Community/miniapp-smart-ui/pull/254)).
+- picker: Fix an unresponsive first drag, interrupted inertial scrolling when identical options are supplied again, and stale snap targets after options change. Keep the snap animation running when only option labels change after a short drag ([PR #255](https://github.com/Tuya-Community/miniapp-smart-ui/pull/255), [PR #258](https://github.com/Tuya-Community/miniapp-smart-ui/pull/258)).
+- switch: Correct the controlled-state examples in the Chinese and English documentation ([PR #248](https://github.com/Tuya-Community/miniapp-smart-ui/pull/248)).
+- bottom-sheet: Restore the configured initial snap height or the content’s natural height when reopening after a drag ([PR #253](https://github.com/Tuya-Community/miniapp-smart-ui/pull/253)).
+
+## v2.13.8 (2026-12-8)
+
+### Features ✨
+
+- Add iPhone Duo layouts and safe-area handling for Toast, Dialog, Popup, ActionSheet and BottomSheet; avoid host controls in NavBar, refresh its layout when returning to a page, and recalculate Tabs on window resize. These adaptations apply only to Duo devices; other devices retain their existing behavior ([PR #242](https://github.com/Tuya-Community/miniapp-smart-ui/pull/242)).
+
+### Bug Fixes 🐛
+
+- picker: Refresh stale wheel labels and reapply explicit column-level or global indexes when restoring saved values or replacing controlled options. Preserve existing uncontrolled-column and `autoReset=false` behavior ([PR #235](https://github.com/Tuya-Community/miniapp-smart-ui/pull/235)).
+
 ## v2.13.7 (2026-10-9)
 
 ### Bug Fixes 🐛

@@ -1,5 +1,26 @@
 # 更新日志
 
+## v2.13.9 (2026-12-17)
+
+### Bug Fixes 🐛
+
+- nav-bar：修复旧版 minipack 构建时无法解析 Duo 胶囊对齐样式的问题（[PR #250](https://github.com/Tuya-Community/miniapp-smart-ui/pull/250)）。
+- tabs：修复 iOS 首次进入页面时选中下划线偶发偏移（[PR #257](https://github.com/Tuya-Community/miniapp-smart-ui/pull/257)）。
+- index-bar：首次布局未就绪时重新测量锚点，修复滚动时吸顶及高亮异常（[PR #254](https://github.com/Tuya-Community/miniapp-smart-ui/pull/254)）。
+- picker：修复首次拖动失效、重复下发相同选项时的惯性滚动卡顿，以及选项变化后停到失效位置的问题。短拖松手后，仅更新选项文案会保留吸附动画（[PR #255](https://github.com/Tuya-Community/miniapp-smart-ui/pull/255)、[PR #258](https://github.com/Tuya-Community/miniapp-smart-ui/pull/258)）。
+- switch：修正中英文文档中的受控状态示例（[PR #248](https://github.com/Tuya-Community/miniapp-smart-ui/pull/248)）。
+- bottom-sheet：修复拖拽后关闭再打开时的高度，重开时恢复初始档位或内容自然高度（[PR #253](https://github.com/Tuya-Community/miniapp-smart-ui/pull/253)）。
+
+## v2.13.8 (2026-12-8)
+
+### Features ✨
+
+- 适配 iPhone Duo：调整 Toast、Dialog、Popup、ActionSheet、BottomSheet 的定位与安全区，NavBar 避让宿主胶囊并在页面返回时刷新布局，Tabs 在窗口变化后重新计算位置。适配仅对 Duo 机型生效，非 Duo 设备保持原有行为（[PR #242](https://github.com/Tuya-Community/miniapp-smart-ui/pull/242)）。
+
+### Bug Fixes 🐛
+
+- picker：修复恢复已保存时间或替换受控列数据时，滚轮显示旧选项、指定索引未重新定位的问题；保留未受控列及 `autoReset=false` 的原有行为（[PR #235](https://github.com/Tuya-Community/miniapp-smart-ui/pull/235)）。
+
 ## v2.13.7 (2026-10-9)
 
 ### Bug Fixes 🐛
