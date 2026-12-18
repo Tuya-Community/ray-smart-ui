@@ -1,119 +1,155 @@
 name: Publish Beta Package
 
-# 使用 pull_request_target 而非 pull_request：fork 仓库的 PR 在 pull_request 下拿不到 secrets，
-# 合并后无法发 beta。pull_request_target 在主仓库上下文运行，且只在合并后执行、检出的是
-# release/2.x（已审核合入的代码）。注意：禁止在本流程中检出 PR head（head.sha / head.ref），
-# 也禁止把 fork 可控的 head.ref / title / body 拼进脚本，否则会把 secrets 暴露给未审核代码。
+# push 只用于唤醒检查；必须找到 SHA 完全一致、已合入 release 的 PR 才自动发布。
+# 不使用受公开仓库安全策略限制的 pull_request_target，也不执行 PR head。
 on:
-  pull_request_target:
+  push:
     branches:
-      - 'release/2.x'
-    types:
-      - closed
-  # 兜底：合并后 beta 未发出时，可在 Actions 页面选择 release/2.x 手动补发
+      - release/2.x
   workflow_dispatch:
 
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: ray-release-beta
+  cancel-in-progress: false
+
 jobs:
-  publish_beta:
+  check_merge:
     runs-on: ubuntu-latest
-    # 只在 PR 被合并时执行，避免关闭未合并的 PR 也触发发布；手动补发只允许在 release/2.x 上运行
-    if: |
-      (github.event_name == 'pull_request_target' && github.event.pull_request.merged == true) ||
-      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/release/2.x')
-
+    if: github.ref == 'refs/heads/release/2.x'
+    outputs:
+      publish: ${{ steps.gate.outputs.publish }}
+      pr_number: ${{ steps.gate.outputs.pr_number }}
     steps:
-    - name: Checkout Code
-      uses: actions/checkout@v4
-      with:
-        token: ${{ secrets.PROTECT_WRITE_TOKEN }}
+      - name: Verify merged PR or explicit manual publish
+        id: gate
+        uses: actions/github-script@v7
+        with:
+          script: |
+            if (context.eventName === 'workflow_dispatch') {
+              core.setOutput('publish', 'true');
+              return;
+            }
+            const prs = await github.paginate(github.rest.repos.listPullRequestsAssociatedWithCommit, {
+              ...context.repo,
+              commit_sha: context.sha,
+              per_page: 100,
+            });
+            const merged = prs.find(pr =>
+              pr.merged_at &&
+              pr.state === 'closed' &&
+              pr.base.ref === 'release/2.x' &&
+              pr.base.repo.full_name === `${context.repo.owner}/${context.repo.repo}` &&
+              pr.merge_commit_sha === context.sha
+            );
+            core.setOutput('publish', merged ? 'true' : 'false');
+            if (merged) core.setOutput('pr_number', String(merged.number));
+            else core.info('No exact merged PR: skip direct commits, sync commits and release version writebacks.');
 
-    - name: Setup Node
-      uses: actions/setup-node@v3
-      with:
-        node-version: '22'
-        cache: 'yarn'
-        registry-url: 'https://registry.npmjs.org'
+  publish_beta:
+    needs: check_merge
+    if: needs.check_merge.outputs.publish == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Checkout reviewed release commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          token: ${{ secrets.PROTECT_WRITE_TOKEN }}
 
-    - name: Configure Git Identity
-      run: |
-        git config --global user.name 'github-actions[bot]'
-        git config --global user.email 'github-actions[bot]@users.noreply.github.com'
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: yarn
+          registry-url: https://registry.npmjs.org
 
-    - name: Install Dependencies
-      run: yarn install --frozen-lockfile
+      - name: Calculate next beta and avoid duplicate publication
+        id: version
+        run: |
+          set -euo pipefail
+          PACKAGE_NAME=$(node -p "require('./package.json').name")
+          test "$PACKAGE_NAME" = '@ray-js/smart-ui'
+          npm view "$PACKAGE_NAME" versions --json > "$RUNNER_TEMP/ray-beta-versions.json"
+          npm view "$PACKAGE_NAME@beta" gitHead --json > "$RUNNER_TEMP/ray-beta-head.json"
+          node <<'NODE'
+          const fs = require('node:fs');
+          const path = require('node:path');
+          const pkg = require('./package.json');
+          const base = pkg.version.split('-')[0];
+          if (!/^\d+\.\d+\.\d+$/.test(base)) throw new Error('Invalid package base version');
+          const raw = JSON.parse(fs.readFileSync(path.join(process.env.RUNNER_TEMP, 'ray-beta-versions.json')));
+          const versions = Array.isArray(raw) ? raw : [raw];
+          const publishedHead = JSON.parse(fs.readFileSync(path.join(process.env.RUNNER_TEMP, 'ray-beta-head.json')));
+          const numbers = versions.filter(v => typeof v === 'string' && v.startsWith(base + '-beta-'))
+            .map(v => v.slice((base + '-beta-').length))
+            .filter(v => /^\d+$/.test(v)).map(Number);
+          const next = `${base}-beta-${Math.max(-1, ...numbers) + 1}`;
+          const alreadyPublished = publishedHead === process.env.GITHUB_SHA;
+          fs.appendFileSync(process.env.GITHUB_OUTPUT, `next=${next}\nneeded=${!alreadyPublished}\n`);
+          console.log(alreadyPublished ? 'This release commit is already published; skip.' : `Next beta: ${next}`);
+          NODE
 
-    - name: build
-      run: yarn build
+      - name: Install locked dependencies
+        if: steps.version.outputs.needed == 'true'
+        run: yarn install --frozen-lockfile
 
-    - name: Get Package Information
-      id: package_info
-      run: |
-        PACKAGE_NAME=$(node -p "require('./package.json').name")
-        PACKAGE_BASE_VERSION=$(node -p "require('./package.json').version" | cut -d '-' -f 1)
-        echo "PACKAGE_NAME=${PACKAGE_NAME}" >> $GITHUB_ENV
-        echo "PACKAGE_BASE_VERSION=${PACKAGE_BASE_VERSION}" >> $GITHUB_ENV
+      - name: Build and verify package
+        if: steps.version.outputs.needed == 'true'
+        run: yarn build
 
-    - name: Get Latest Beta Version
-      id: latest_version
-      run: |
-        existing_versions=$(npm show $PACKAGE_NAME versions --json | jq -r '.[]' | grep -E "^${PACKAGE_BASE_VERSION}-beta-" || true )
-        if [ -z "$existing_versions" ]; then
-          echo "LATEST_VERSION=${PACKAGE_BASE_VERSION}" >> $GITHUB_ENV
-        else
-          latest_version=$(echo "$existing_versions" | sort -V | tail -n 1)
-          echo "LATEST_VERSION=${latest_version}" >> $GITHUB_ENV
-        fi
-    - name: Calculate Next Beta Version
-      id: next_version
-      run: |
-        if [ "$LATEST_VERSION" = "${PACKAGE_BASE_VERSION}" ]; then
-          next_version="${PACKAGE_BASE_VERSION}-beta-0"
-        else
-          beta_number=$(echo "${LATEST_VERSION}" | tr '-' ' ' | awk '{print $NF}')
-          next_beta=$((beta_number + 1))
-          next_version="${PACKAGE_BASE_VERSION}-beta-${next_beta}"
-        fi
-        echo "NEXT_VERSION=${next_version}" >> $GITHUB_ENV
+      - name: Update package version
+        if: steps.version.outputs.needed == 'true'
+        env:
+          NEXT_VERSION: ${{ steps.version.outputs.next }}
+        run: npm version "$NEXT_VERSION" --no-git-tag-version --ignore-scripts
 
-    - name: Update Package.json with Next Version
-      run: |
-        CURRENT_VERSION=$(node -p "require('./package.json').version")
-        if [ "$CURRENT_VERSION" != "${NEXT_VERSION}" ]; then
-          npm version "${NEXT_VERSION}" --no-git-tag-version
-        else
-          echo "Package version is already ${NEXT_VERSION}, skipping version update"
-        fi
+      - name: Publish beta
+        if: steps.version.outputs.needed == 'true'
+        run: npm publish --access public --tag beta
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 
-    - name: Publish Package
-      run: npm publish --access public --tag beta
-      env:
-        NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+      - name: Record version without overwriting newer release commits
+        if: steps.version.outputs.needed == 'true'
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email 'github-actions[bot]@users.noreply.github.com'
+          git fetch origin release/2.x
+          if [ "$(git rev-parse origin/release/2.x)" != "$GITHUB_SHA" ]; then
+            echo 'Release advanced during publication; keep the published beta and skip version writeback.'
+            exit 0
+          fi
+          git add package.json yarn.lock
+          git diff --cached --stat
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(release): ${NEXT_VERSION} beta by GitHub Actions" -- package.json yarn.lock
+            git push origin HEAD:refs/heads/release/2.x
+          fi
+        env:
+          NEXT_VERSION: ${{ steps.version.outputs.next }}
 
-    - name: Commit Changes
-      run: |
-        git add .
-        if git diff --staged --quiet; then
-          echo "No changes to commit"
-        else
-          git commit -m "chore(release): ${NEXT_VERSION} release by Github Actions"
-          git log -1  # 检查最后的commit结果
-        fi
-        git config pull.rebase false
-        git pull
-
-    - name: Push
-      # 使用个人访问令牌来推送更改以避免保护分支限制
-      run: |
-        git push https://x-access-token:${{ secrets.PROTECT_WRITE_TOKEN }}@github.com/${{ github.repository }} HEAD:${{github.ref}}
-      env:
-        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-    - name: Comment on PR
-      if: github.event_name == 'pull_request_target'
-      uses: peter-evans/create-or-update-comment@v2
-      with:
-        token: ${{ secrets.GITHUB_TOKEN }}
-        issue-number: ${{ github.event.pull_request.number }}
-        repository: ${{ github.repository }}
-        body: |
-          The merge has been completed successfully. The current npm version is `${{ env.NEXT_VERSION }}`.
+      - name: Report published beta
+        if: steps.version.outputs.needed == 'true'
+        uses: actions/github-script@v7
+        env:
+          PR_NUMBER: ${{ needs.check_merge.outputs.pr_number }}
+          NEXT_VERSION: ${{ steps.version.outputs.next }}
+        with:
+          script: |
+            const body = `Published @ray-js/smart-ui@${process.env.NEXT_VERSION} (beta) from ${context.sha}.`;
+            await core.summary.addHeading('Ray beta published').addRaw(body).write();
+            if (process.env.PR_NUMBER) {
+              await github.rest.issues.createComment({
+                ...context.repo,
+                issue_number: Number(process.env.PR_NUMBER),
+                body,
+              });
+            }
