@@ -151,48 +151,36 @@ jobs:
           ref: ${{ github.ref }}
           workflow_dispatch: ${{ github.event_name == 'workflow_dispatch' || github.event_name == 'workflow_call' }}
 
-      - name: Install Cursor CLI
-        if: (github.event_name == 'workflow_dispatch' || github.event_name == 'workflow_call') && inputs.mr_id != '' && steps.mr_diff.outputs.diff_exists == 'true' && inputs.branch != '' && !startsWith(inputs.branch, 'fix/')
+      - name: Check for Sync Changes
+        if: (github.event_name == 'workflow_dispatch' || github.event_name == 'workflow_call') && inputs.branch != '' && !startsWith(inputs.branch, 'fix/')
+        id: check_sync_changes
         run: |
-          curl https://cursor.com/install -fsS | bash
-          echo "$HOME/.cursor/bin" >> $GITHUB_PATH
-
-      - name: Run Cursor AI Incremental Sync
-        if: (github.event_name == 'workflow_dispatch' || github.event_name == 'workflow_call') && inputs.mr_id != '' && steps.mr_diff.outputs.diff_exists == 'true' && inputs.branch != '' && !startsWith(inputs.branch, 'fix/')
-        env:
-          CURSOR_API_KEY: ${{ secrets.cursor_token }}
-        run: |
-          cursor-agent --force --print "请使用技能 'sync-miniapp-to-ray' 来处理以下同步任务。
-
-          上下文：
-          1. miniapp-smart-ui PR #${{ inputs.mr_id }} 的代码变更
-          2. 代码变更详情 (Diff) 保存在文件 $GITHUB_WORKSPACE/mr-diff/pr.diff 中，请读取该文件获取完整 diff 内容。
-
-          请严格按照技能中的转换规则，仅针对 Diff 中的变更，更新 ray-smart-ui 的类型定义、Demo 和 README。"
-
-      - name: Check for AI Changes
-        if: (github.event_name == 'workflow_dispatch' || github.event_name == 'workflow_call') && inputs.mr_id != '' && inputs.branch != '' && !startsWith(inputs.branch, 'fix/') && steps.mr_diff.outputs.diff_exists == 'true'
-        id: check_ai_changes
-        run: |
-          rm -rf mr-diff
-          if [ -n "$(git status --porcelain)" ]; then
-            echo "has_changes=true" >> $GITHUB_OUTPUT
-            echo "✅ AI has made changes to the codebase."
-          else
+          # 仅检查已有文件的同步改动，不把克隆目录和 PR diff 算作源码变更。
+          if git diff --quiet HEAD -- . ':!miniapp-smart-ui' ':!mr-diff'; then
             echo "has_changes=false" >> $GITHUB_OUTPUT
-            echo "⚠️ No changes detected after AI sync."
+            echo "No tracked source changes detected after deterministic sync."
+          else
+            echo "has_changes=true" >> $GITHUB_OUTPUT
+            echo "Deterministic sync updated tracked source files."
           fi
 
-      - name: Create Pull Request (AI sync to release/2.x)
-        if: steps.check_ai_changes.outputs.has_changes == 'true' && inputs.branch != '' && !startsWith(inputs.branch, 'fix/')
+      - name: Create Pull Request (sync to release/2.x)
+        if: steps.check_sync_changes.outputs.has_changes == 'true' && inputs.branch != '' && !startsWith(inputs.branch, 'fix/')
         uses: peter-evans/create-pull-request@v5
         with:
           token: ${{ secrets.PROTECT_WRITE_TOKEN }}
-          branch: ${{ inputs.branch }}
+          branch: sync/miniapp-${{ inputs.mr_id }}-${{ github.run_id }}
           base: release/2.x
           title: 'feat: sync updates from miniapp-smart-ui [${{ inputs.branch }}]'
+          add-paths: |
+            src/
+            PLANS.md
+            package.json
+            yarn.lock
           body: |
-            Auto-generated sync from miniapp-smart-ui (AI sync using sync-miniapp-to-ray skill).
+            Auto-generated sync from miniapp-smart-ui using syncMiniappData.
+            Includes deterministic CSS variable types, README, package metadata and PLANS updates.
+            Component type and Demo changes require manual review; no AI conversion is performed.
             Source Branch: ${{ inputs.branch }}
             Miniapp PR: #${{ inputs.mr_id }}
 
