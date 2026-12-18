@@ -18,6 +18,8 @@ import { Switch } from '@ray-js/smart-ui';
 
 ### 基础用法
 
+Switch 是受控组件，点击时只通过 `onChange` 上报新值，需要将 `event.detail` 写回 `checked` 对应的 state，否则开关状态不会改变。若 `checked` 使用 state 的取反值，写回时也需要取反。设置 `disabled` 或 `loading` 时，开关不会响应点击。
+
 ```jsx
 import { Switch } from '@ray-js/smart-ui';
 import React from 'react';
@@ -36,7 +38,7 @@ export default function Demo() {
       <Switch
         checked={!value}
         onChange={event => {
-          onChange(event.detail);
+          onChange(!event.detail);
         }}
       />
     </>
@@ -47,7 +49,7 @@ export default function Demo() {
 ### 开关文案 `v2.7.0`
 
 ```jsx
-import { Switch } from '@ray-js/smart-ui';
+import { Switch, ConfigProvider } from '@ray-js/smart-ui';
 import React from 'react';
 
 export default function Demo() {
@@ -134,6 +136,9 @@ export default function Demo() {
     <Switch
       checked={value}
       size="24px"
+      onChange={event => {
+        onChange(event.detail);
+      }}
     />
   );
 }
@@ -155,6 +160,9 @@ export default function Demo() {
       checked={value}
       activeColor="#07c160"
       inactiveColor="#ee0a24"
+      onChange={event => {
+        onChange(event.detail);
+      }}
     />
   );
 }
@@ -176,6 +184,9 @@ export default function Demo() {
       checked={value}
       activeColor="linear-gradient(to right, #ff7e5f, #987AFF)"
       inactiveColor="linear-gradient(to right, #407e5f, #841AFF)"
+      onChange={event => {
+        onChange(event.detail);
+      }}
     />
   );
 }

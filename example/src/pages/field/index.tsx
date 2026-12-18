@@ -1,5 +1,5 @@
 import React from 'react';
-import { Image } from '@ray-js/ray';
+import { Image, View } from '@ray-js/ray';
 import { Field, Button, CellGroup, Icon } from '@ray-js/smart-ui';
 import Sun from '@tuya-miniapp/icons/dist/svg/Sun';
 import { DemoBlock } from '@/components';
@@ -8,6 +8,8 @@ import styles from './index.module.less';
 
 export default function Demo() {
   const [value, setValue] = React.useState('');
+  const [hiddenLabelValue, setHiddenLabelValue] = React.useState('');
+  const [modifiedValue, setModifiedValue] = React.useState('');
   const [value2] = React.useState('12345');
   const [num] = React.useState(2000);
   const [password] = React.useState('');
@@ -16,11 +18,10 @@ export default function Demo() {
   const [numberFormatValueDe, setNumberFormatValueDe] = React.useState<number | string>(12345.67);
 
   const onChange = (event: any) => {
-    console.log(event, '--event');
-    const { value } = event.detail;
-    const showValue = `test${value.slice(-1)[0]}`;
+    const inputValue = event.detail.value;
+    const showValue = inputValue ? `test${inputValue.slice(-1)}` : '';
     event.detail.callback({ value: showValue });
-    setValue(showValue);
+    setModifiedValue(showValue);
   };
 
   return (
@@ -31,15 +32,22 @@ export default function Demo() {
             value={value}
             label={Strings.getLang('title')}
             placeholder={Strings.getLang('pleaseEnter')}
+            onChange={event => setValue(event.detail)}
           />
-          <Field value={value} hiddenLabel placeholder={Strings.getLang('pleaseEnter')} />
+          <Field
+            value={hiddenLabelValue}
+            hiddenLabel
+            placeholder={Strings.getLang('pleaseEnter')}
+            onChange={event => setHiddenLabelValue(event.detail)}
+          />
         </CellGroup>
       </DemoBlock>
 
       <DemoBlock title={Strings.getLang('modifyInputContent')}>
+        <View className={styles.modifyInputTip}>{Strings.getLang('fieldModifyInputTip')}</View>
         <CellGroup>
           <Field
-            value={value}
+            value={modifiedValue}
             extraEventParams
             label={Strings.getLang('title')}
             placeholder={Strings.getLang('pleaseEnter')}

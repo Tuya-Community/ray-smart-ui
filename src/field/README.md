@@ -28,8 +28,7 @@ export default function Demo() {
   const [value, setValue] = React.useState('');
   const [value2, setValue2] = React.useState('');
   const onChange = event => {
-    // event.detail 为当前输入的值
-    console.log(event.detail);
+    setValue(event.detail);
   };
   const onChange2 = event => {
     setValue2(event.detail);
@@ -37,7 +36,7 @@ export default function Demo() {
   return (
     <CellGroup>
       <Field value={value} label="标题" placeholder="请输入" onChange={onChange} />
-      <Field value={value} label="标题" placeholder="请输入" hiddenLabel onChange={onChange2} />
+      <Field value={value2} label="标题" placeholder="请输入" hiddenLabel onChange={onChange2} />
     </CellGroup>
   );
 }
@@ -45,24 +44,31 @@ export default function Demo() {
 
 ### 修改输入框内容 `v2.7.1`
 
-`extraEventParams` 开启事件增强模式，会在 `onInput` 和 `onChange` 事件额外提供 `callback` 方法，将需要修改的值传入 `callback` 方法内就可以强行修改输入框的内容
+`extraEventParams` 开启事件增强模式，会在 `onInput` 和 `onChange` 事件额外提供 `callback` 方法，将需要修改的值传入 `callback` 方法内就可以强行修改输入框的内容。
+
+本示例会将非空输入替换为 `test + 最后一个字符`，清空时保持为空。它使用独立状态，不影响基础用法中的输入框。
 
 ```jsx
 import { Field, CellGroup } from '@ray-js/smart-ui';
 import React from 'react';
 
 export default function Demo() {
-  const [value, setValue] = React.useState('');
+  const [modifiedValue, setModifiedValue] = React.useState('');
   const onChange = event => {
-    console.log(event, '--event');
-    const { value } = event.detail;
-    const showValue = `test${value.slice(-1)[0]}`;
+    const inputValue = event.detail.value;
+    const showValue = inputValue ? `test${inputValue.slice(-1)}` : '';
     event.detail.callback({ value: showValue });
-    setValue(showValue);
+    setModifiedValue(showValue);
   };
   return (
     <CellGroup>
-      <Field value={value} label="标题" placeholder="请输入" onChange={onChange} />
+      <Field
+        value={modifiedValue}
+        extraEventParams
+        label="标题"
+        placeholder="请输入"
+        onChange={onChange}
+      />
     </CellGroup>
   );
 }
