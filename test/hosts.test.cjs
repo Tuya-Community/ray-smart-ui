@@ -107,3 +107,13 @@ test('page registration check skips undeclared pages of independent subpackages'
     assert.equal(checkSmartUIHosts(dist, { registration: 'page' }), 2);
   });
 });
+
+test('native pages with only WebView components point to the build setup', () => {
+  fixture(({ dist, write }) => {
+    write('pages/home/index.json', {
+      renderer: 'native',
+      usingComponents: { button: '/_npm/@tuya/miniapp-smart-ui/dist/button/index' },
+    });
+    assert.throws(() => checkSmartUIHosts(dist), /pages\/home\/index.*withSmartUI/);
+  });
+});

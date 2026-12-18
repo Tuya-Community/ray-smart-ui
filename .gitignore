@@ -14,3 +14,5 @@ miniapp-smart-ui/
 /components.json
 /page-hosts.json
 *.tgz
+
+/mixed/

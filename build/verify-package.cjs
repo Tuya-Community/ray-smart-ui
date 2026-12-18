@@ -8,6 +8,12 @@ function verifyPackage() {
   }
   const groups = require('../components.json');
   assert.ok(groups.length > 50, 'Incomplete public component inventory');
+  for (const branch of ['webview', 'mixed']) {
+    for (const dir of ['', ...groups.map(group => group.dir)]) {
+      const entry = path.join(branch, 'es', dir, 'index.js');
+      assert.ok(fs.existsSync(path.join(root, entry)), `Missing Ray build entry: ${entry}; run yarn build`);
+    }
+  }
   for (const format of ['es', 'lib']) {
     for (const group of groups) {
       for (const extension of ['js', 'd.ts']) {
@@ -25,7 +31,7 @@ function verifyPackage() {
   assert.equal(require('@ray-js/components-ty-slider/package.json').version, pkg.dependencies['@ray-js/components-ty-slider']);
   assert.ok(fs.existsSync(path.join(sdk, 'lynx/dist/switch/index.wxml')), 'Installed SDK has no Lynx tree');
   assert.deepEqual(require('../page-hosts.json'), ['dialog', 'toast']);
-  console.log(`Smart UI package verified: ${groups.length} entry groups, both renderer trees, hosts, config and pinned dependencies`);
+  console.log(`Smart UI package verified: ${groups.length} entry groups, WebView and mixed entries, both renderer trees, hosts, config and pinned dependencies`);
 }
 module.exports = { verifyPackage };
 if (require.main === module) verifyPackage();
