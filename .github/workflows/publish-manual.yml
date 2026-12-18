@@ -169,7 +169,7 @@ jobs:
         uses: peter-evans/create-pull-request@v5
         with:
           token: ${{ secrets.PROTECT_WRITE_TOKEN }}
-          branch: ${{ inputs.branch }}
+          branch: sync/miniapp-${{ inputs.mr_id }}-${{ github.run_id }}
           base: release/2.x
           title: 'feat: sync updates from miniapp-smart-ui [${{ inputs.branch }}]'
           add-paths: |
