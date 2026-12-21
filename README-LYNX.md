@@ -1,11 +1,13 @@
-# Smart UI WebView 与 Lynx 接入
+# Smart UI WebView 与 Nova 接入
 
-本版本由 `@ray-js/smart-ui` 统一提供 React 接口、WebView/Lynx 分流、页面宿主和构建配置。底层 `@tuya/miniapp-smart-ui` 与 Slider 由包装层精确依赖，业务只安装包装层。
+> 如需按步骤快速上手，请先阅读 [快速开始（Nova）](./docs/quickstart-nova.md)（[English](./docs/quickstart-nova.en.md)）。本文档提供完整的构建配置、布局差异与验收细节。
+
+本版本由 `@ray-js/smart-ui` 统一提供 React 接口、WebView / Nova 分流、页面宿主和构建配置。底层 `@tuya/miniapp-smart-ui` 与 Slider 由包装层精确依赖，业务只安装包装层。
 
 
 ## 同行排列按钮和标签
 
-Lynx 没有 WebView 的 inline 流式布局。Button、Tag 等组件可以按内容收窄，同组组件需要并排时，请在业务页面用一层容器包住它们，并为容器设置以下样式：
+Nova 没有 WebView 的 inline 流式布局。Button、Tag 等组件可以按内容收窄，同组组件需要并排时，请在业务页面用一层容器包住它们，并为容器设置以下样式：
 
 ```css
 .actions {
@@ -19,7 +21,7 @@ Lynx 没有 WebView 的 inline 流式布局。Button、Tag 等组件可以按内
 
 ### 让动态文字保持同行
 
-在 Ray JSX 中，`<View>内容 {n}</View>` 里的固定文字和表达式会生成相邻的文本节点。Lynx 可能把这两段文字排成两行。需要同行显示时，可以用模板字符串生成一个文本值，或把整段文字放进同一个 `Text`：
+在 Ray JSX 中，`<View>内容 {n}</View>` 里的固定文字和表达式会生成相邻的文本节点。Nova 可能把这两段文字排成两行。需要同行显示时，可以用模板字符串生成一个文本值，或把整段文字放进同一个 `Text`：
 
 ```tsx
 import { Text, View } from '@ray-js/ray';
@@ -33,14 +35,14 @@ const withText = <View><Text>内容{n}</Text></View>;
 ## 安装
 
 ```bash
-yarn add --exact @ray-js/smart-ui@<已发布且包含本文接口的版本>
+yarn add --exact @ray-js/smart-ui@2.14.0-beta-1
 ```
 
-当前候选精确依赖已发布的 Miniapp `2.14.0-beta-0` 和 Slider `1.0.0`，Ray 源码版本为 `2.14.0-beta-0`。此前发布的 Ray 同名 beta 尚不包含这次 Lynx 接入代码，本次候选尚未另行发布 npm。
+当前版本（`2.14.0-beta-1`）精确依赖已发布的 `@tuya/miniapp-smart-ui@2.14.0-beta-0` 和 `@ray-js/components-ty-slider@1.0.0`。
 
 本地联调时，可以用匹配的底层组件包构建 Ray 包，再用 `npm pack --ignore-scripts` 生成 tgz。业务可通过 `yarn add --exact file:vendor/<实际文件名>.tgz` 安装归档，构建只需能解析包装层声明的依赖。
 
-已有 WebView 项目保持原来的导入和配置，继续支持 Ray `1.7.58` 及以上版本。Lynx 接入使用本候选验证的 Ray `1.7.83`。
+已有 WebView 项目保持原来的导入和配置，继续支持 Ray `1.7.58` 及以上版本。Nova 接入推荐使用已验证的 Ray `1.7.83` 及以上版本。
 
 已有第三方 SDK 间接依赖包装层时，可在业务 resolutions 里统一包装层版本，防止出现第二份 React Context。业务不用再声明底层 SDK 的直接依赖或额外版本覆盖。若暂存旧 Slider resolution，核对它与本包锁定版本相同。
 
@@ -48,7 +50,7 @@ yarn add --exact @ray-js/smart-ui@<已发布且包含本文接口的版本>
 
 包根、组件子路径和 `es`、`lib` 下的组件入口默认只引入 WebView 实现。已有 WebView 项目可以保留原来的导入和 Ray 配置，包括单独使用 `SmartUIAutoImport` 的项目。
 
-**只要有页面使用 Lynx，就必须在 `ray.config.ts` 中接入 `withSmartUI`**。从允许零配置使用 Lynx 的预发布版升级时也要接入，包括通过第三方 SDK 使用组件的项目。只设置页面的 `renderer`、传入 `renderMode="lynx"` 或只配置按需导入都无法引入 Lynx 实现。
+**只要有页面使用 Nova，就必须在 `ray.config.ts` 中接入 `withSmartUI`**。从允许零配置使用 Nova 的预发布版升级时也要接入，包括通过第三方 SDK 使用组件的项目。只设置页面的 `renderer`、传入 `renderMode="lynx"` 或只配置按需导入都无法引入 Nova 实现。
 
 ```ts
 import { withSmartUI } from '@ray-js/smart-ui/config';
@@ -68,7 +70,7 @@ export default withSmartUI(existingRayConfig, { renderer: 'webview' });
 
 ### 按页面渲染器注册组件
 
-混合构建默认使用 `registration: 'all'`。每个页面的 `usingComponents` 同时注册 WebView（`dist`）与 Lynx（`lynx/dist`）两套 Smart UI 组件。Lynx 页面的 bundle 会编入 WebView 版模板与样式，WebView 页面也会带上 Lynx 版组件的样式。需要按页面渲染器只注册一套组件时，使用以下配置。
+混合构建默认使用 `registration: 'all'`。每个页面的 `usingComponents` 同时注册 WebView（`dist`）与 Nova（`lynx/dist`）两套 Smart UI 组件。Nova 页面的 bundle 会编入 WebView 版模板与样式，WebView 页面也会带上 Nova 版组件的样式。需要按页面渲染器只注册一套组件时，使用以下配置。
 
 ```ts
 export default withSmartUI(existingRayConfig, { registration: 'page' });
@@ -76,11 +78,11 @@ export default withSmartUI(existingRayConfig, { registration: 'page' });
 
 - 判定依据是页面配置的 `renderer`，即 `SmartUIPage` 收到的同一个值：`native` 只保留 `lynx/dist`，`webview` 只保留 `dist`。页面未声明时按 App 级 `renderer` 判定：App 级未设置或为 `webview` 时只保留 `dist`；App 级为 `native`，或构建时拿不到 App 级配置（独立分包、`functionalRoot` 功能页）时无法判定，该页保留两套。这些页面需要裁剪时显式声明 `renderer`。
 - 只裁剪 `@tuya/miniapp-smart-ui`（含旧包名）的组件；业务和其他库的原生组件（包括 Slider 依赖的 `@ray-js/components-ty-slider`）不变。Dialog/Toast 宿主随页面渲染器保留对应的一套。
-- 实现方式是 Ray 构建插件的 `onPageConfig` 钩子；纯 WebView 构建（`renderer: 'webview'`）本来就不引入 Lynx 实现，此选项不生效。
-- 前提：页面内组件的实现必须与页面 renderer 一致。逐组件传 `renderMode`、或在页面内嵌套另一渲染器的 `SmartUIRendererContext` 时，另一套组件未注册，不能使用此选项。
+- 实现方式是 Ray 构建插件的 `onPageConfig` 钩子；纯 WebView 构建（`renderer: 'webview'`）本来就不引入 Nova 实现，此选项不生效。
+- 前提：页面内组件的实现必须与页面 renderer 一致。逐组件传 `renderMode`、或在页面内嵌套另一渲染器的 `SmartUIPage` 时，另一套组件未注册，不能使用此选项。
 - 构建后可用 `checkSmartUIHosts(dist, { registration: 'page' })` 额外检查没有页面注册另一端的组件。
 
-此选项只决定页面注册，各页面实际产物由编译器按注册关系生成，正式构建仍须检查包体积。已知编译器行为（MiniPack 5.0.21）：只被 Lynx 页面注册的组件仍会生成 WebView 模板文件（`c-*.tpl.js`）；WebView 页面的组件不再被主包页面引用后，会复制到每个使用它的分包。
+此选项只决定页面注册，各页面实际产物由编译器按注册关系生成，正式构建仍须检查包体积。已知编译器行为（MiniPack 5.0.21）：只被 Nova 页面注册的组件仍会生成 WebView 模板文件（`c-*.tpl.js`）；WebView 页面的组件不再被主包页面引用后，会复制到每个使用它的分包。
 
 ## 每页一个静态边界
 
@@ -103,11 +105,11 @@ export default function Page() {
 
 可选 `route` 应为无前导 `/` 的真实路由；通常无需传入，边界首次挂载捕获当前页面。特殊宿主初始化阶段尚取不到页面时，应传 `route` 或真实页面 `context`，避免实例找不到归属。不要在同一页面重复挂载边界或保留同 id 的 App 宿主。
 
-### Lynx 页面根布局
+### Nova 页面根布局
 
-Ray 页面交给 Lynx 渲染时，页面根的直接子节点达到 15 个就可能漏渲染。直接用 Ray 的 Lynx 页面应以一个 `View` 作为内容的根容器，避免在页面根平铺 15 个或更多节点。使用 `SmartUIPage` 的页面可以在边界内用一个 `View` 归拢业务内容，边界继续挂载 Dialog 和 Toast 宿主。
+Ray 页面交给 Nova 渲染时，页面根的直接子节点达到 15 个就可能漏渲染。直接用 Ray 的 Nova 页面应以一个 `View` 作为内容的根容器，避免在页面根平铺 15 个或更多节点。使用 `SmartUIPage` 的页面可以在边界内用一个 `View` 归拢业务内容，边界继续挂载 Dialog 和 Toast 宿主。
 
-在 Lynx 下，`SmartUIPage` 将内置的 Dialog 和 Toast 放进一个零尺寸的绝对定位容器。这两个宿主合计占用一个页面根节点，业务内容仍按原来的层级渲染。业务显式挂载的 Notify 如果与内容同级，也计入根节点总数。
+在 Nova 下，`SmartUIPage` 将内置的 Dialog 和 Toast 放进一个零尺寸的绝对定位容器。这两个宿主合计占用一个页面根节点，业务内容仍按原来的层级渲染。业务显式挂载的 Notify 如果与内容同级，也计入根节点总数。
 
 增加容器后，检查满高 `ScrollView` 的视口高度、长页滚动范围和固定底栏位置。需要保留 `height: 100%` 的 `ScrollView` 时，可以让它留在页面根，仅合并其余同级内容，确保根节点数低于触发阈值。
 
@@ -134,7 +136,7 @@ Notify 宿主按实际使用静态挂载在边界内：
 
 ### 关系组件的首帧
 
-在 `renderer="native"` 的页面上，父子都使用 Ray 的 Lynx 包装时，Radio、Checkbox 和 GridItem 会在首帧读取父级数据。后续父级属性变化和 GridItem 顺序仍通过组件关系同步。直接使用 miniapp 组件时沿用原有关系同步，现有业务写法无需调整。
+在 `renderer="native"` 的页面上，父子都使用 Ray 的 Nova 包装时，Radio、Checkbox 和 GridItem 会在首帧读取父级数据。后续父级属性变化和 GridItem 顺序仍通过组件关系同步。直接使用 miniapp 组件时沿用原有关系同步，现有业务写法无需调整。
 
 ## 验证
 
