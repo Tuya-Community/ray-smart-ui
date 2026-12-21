@@ -1,6 +1,8 @@
-# Smart UI WebView 与 Lynx 接入
+# Smart UI WebView 与 Nova（Lynx）接入
 
-本版本由 `@ray-js/smart-ui` 统一提供 React 接口、WebView/Lynx 分流、页面宿主和构建配置。底层 `@tuya/miniapp-smart-ui` 与 Slider 由包装层精确依赖，业务只安装包装层。
+> 如需按步骤快速上手，请先阅读 [快速开始（Nova）](./docs/quickstart-nova.md)（[English](./docs/quickstart-nova.en.md)）。本文档提供完整的构建配置、布局差异与验收细节。
+
+本版本由 `@ray-js/smart-ui` 统一提供 React 接口、WebView / Nova（原 Lynx）分流、页面宿主和构建配置。底层 `@tuya/miniapp-smart-ui` 与 Slider 由包装层精确依赖，业务只安装包装层。
 
 
 ## 同行排列按钮和标签
@@ -33,14 +35,14 @@ const withText = <View><Text>内容{n}</Text></View>;
 ## 安装
 
 ```bash
-yarn add --exact @ray-js/smart-ui@<已发布且包含本文接口的版本>
+yarn add --exact @ray-js/smart-ui@2.14.0-beta-1
 ```
 
-当前候选精确依赖已发布的 Miniapp `2.14.0-beta-0` 和 Slider `1.0.0`，Ray 源码版本为 `2.14.0-beta-0`。此前发布的 Ray 同名 beta 尚不包含这次 Lynx 接入代码，本次候选尚未另行发布 npm。
+当前版本（`2.14.0-beta-1`）精确依赖已发布的 `@tuya/miniapp-smart-ui@2.14.0-beta-0` 和 `@ray-js/components-ty-slider@1.0.0`。
 
 本地联调时，可以用匹配的底层组件包构建 Ray 包，再用 `npm pack --ignore-scripts` 生成 tgz。业务可通过 `yarn add --exact file:vendor/<实际文件名>.tgz` 安装归档，构建只需能解析包装层声明的依赖。
 
-已有 WebView 项目保持原来的导入和配置，继续支持 Ray `1.7.58` 及以上版本。Lynx 接入使用本候选验证的 Ray `1.7.83`。
+已有 WebView 项目保持原来的导入和配置，继续支持 Ray `1.7.58` 及以上版本。Nova（Lynx）接入推荐使用已验证的 Ray `1.7.83` 及以上版本。
 
 已有第三方 SDK 间接依赖包装层时，可在业务 resolutions 里统一包装层版本，防止出现第二份 React Context。业务不用再声明底层 SDK 的直接依赖或额外版本覆盖。若暂存旧 Slider resolution，核对它与本包锁定版本相同。
 

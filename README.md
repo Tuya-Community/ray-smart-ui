@@ -4,9 +4,9 @@ English | [简体中文](./README-zh_CN.md)
 
 ![CI status](https://github.com/Tuya-Community/miniapp-smart-ui/actions/workflows/test.yml/badge.svg) ![coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/Tuya-Community/miniapp-smart-ui/release/2.x/.github/coverage/coverage-summary.json) ![npm](https://img.shields.io/npm/v/@ray-js/smart-ui) ![down](https://img.shields.io/npm/dt/@ray-js/smart-ui) ![ray-js](https://img.shields.io/badge/maintained%20with-Ray-cc00ff.svg) ![lodash](https://img.shields.io/badge/-lodash-f16728?style=flat-square&logo=lodash&labelColor=ffffff&color=f16728) ![TS](https://img.shields.io/badge/TS-TypeScript-1C6FBB)
 
-## WebView and Lynx
+## WebView and Nova (Lynx)
 
-For page-scoped WebView/Lynx rendering, build configuration and instance APIs, see the [Lynx integration guide](README-LYNX.md). These APIs require a version containing this implementation; the previously published Ray Canary does not include them.
+For page-scoped WebView/Nova rendering, start with [Quick Start (Nova)](./docs/quickstart-nova.en.md). For full build configuration, layout differences, and verification details, see the [WebView & Nova (Lynx) Integration Guide (Chinese)](./README-LYNX.md).
 
 
 ## Introduction
