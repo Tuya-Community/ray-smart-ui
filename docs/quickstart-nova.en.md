@@ -4,21 +4,23 @@ category: Guide
 
 # Quick Start (Nova)
 
-Nova is Tuya MiniApp's native rendering engine. `@ray-js/smart-ui` provides page-scoped WebView/Nova dual rendering so you can migrate pages incrementally while keeping existing component and imperative APIs unchanged.
+This guide covers integrating and using `@ray-js/smart-ui` in Ray MiniApps with Nova rendering enabled. For how to enable Nova and adapt general MiniApp pages to Nova, see the official [Nova Development Guide](https://developer.tuya.com/cn/miniapp/develop/ray/guide/nova).
+
+`@ray-js/smart-ui` provides page-scoped WebView/Nova dual rendering while keeping existing component and imperative APIs unchanged. WebView-only projects can upgrade without modifying `ray.config.ts` and will continue bundling only the WebView implementation.
 
 ## Prerequisites & Installation
 
 - `@ray-js/smart-ui`: `2.14.0-beta-1` or later
-- `@ray-js/ray` and `@ray-js/cli`: `1.7.83` or later (WebView-only projects can keep their existing setup and remain supported from `1.7.58+`)
+- `@ray-js/ray` and `@ray-js/cli`: `1.7.83` or later (WebView-only projects remain supported from `1.7.58+`)
 
 ```bash
 # Recommended: install with yarn
 yarn add --exact @ray-js/smart-ui@2.14.0-beta-1
 ```
 
-`@ray-js/smart-ui` pins exact versions of `@tuya/miniapp-smart-ui` and `@ray-js/components-ty-slider`. Your app only needs to depend on `@ray-js/smart-ui`.
+`@ray-js/smart-ui` pins exact versions of `@tuya/miniapp-smart-ui` and `@ray-js/components-ty-slider`. Your app only needs to install `@ray-js/smart-ui`.
 
-If any third-party SDK in your project indirectly depends on `@ray-js/smart-ui`, unify the wrapper version via `resolutions` in `package.json` to prevent duplicate React Context instances:
+If any third-party SDK indirectly depends on `@ray-js/smart-ui`, unify the version via `resolutions` in `package.json` to avoid duplicate React Context instances:
 
 ```json
 {
@@ -30,7 +32,7 @@ If any third-party SDK in your project indirectly depends on `@ray-js/smart-ui`,
 
 ## Step 1: Wrap `ray.config.ts` with `withSmartUI`
 
-Whenever any page in your project uses Nova rendering, you must wrap your Ray config with `withSmartUI` in `ray.config.ts`. Setting page `renderer` alone or using `SmartUIAutoImport` by itself will not include the Nova component implementations.
+Whenever any page uses Nova rendering, wrap your Ray config with `withSmartUI` in `ray.config.ts`. Setting page `renderer` alone or using `SmartUIAutoImport` by itself will not include the Nova component implementations.
 
 ```ts
 import { RayConfig } from '@ray-js/types';
@@ -49,10 +51,10 @@ module.exports = withSmartUI(config, {
 
 ### Build Options
 
-- **`registration: 'page'` (recommended)**: By default (`registration: 'all'`), mixed builds register both WebView and Nova components in every page's `usingComponents`. Enabling `registration: 'page'` keeps only the set matching each page's `renderer`, avoiding unused templates and styles.
+- **`registration: 'page'` (recommended)**: By default (`registration: 'all'`), mixed builds register both WebView and Nova components in every page's `usingComponents`. Enabling `registration: 'page'` registers only the Smart UI set matching each page's `renderer`.
   - Requirement: every Smart UI component on a page must follow that page's `renderer` (no per-component `renderMode` overrides or nested opposite `SmartUIRendererContext`).
   - For independent subpackages, functional pages, or apps whose app-level default is `renderer: 'native'`, declare `renderer` explicitly on pages that should be trimmed.
-- **`renderer: 'mixed' | 'webview'`**: Defaults to `'mixed'`. If you also build a WebView-only baseline from the same codebase, switch via an environment variable:
+- **`renderer: 'mixed' | 'webview'`**: Defaults to `'mixed'`. If your project also builds a WebView-only bundle from the same codebase, toggle it via an environment variable:
 
 ```ts
 const isWebViewOnly = process.env.PANEL_RENDERER === 'webview';
@@ -63,47 +65,19 @@ module.exports = withSmartUI(config, {
 });
 ```
 
-## Step 2: Declare `renderer: 'native'` in Page Config
+## Step 2: Wrap Each Page Entry with `SmartUIPage`
 
-Add `renderer: 'native'` to the config file of each page you migrate to Nova (for example, `src/pages/home/index.config.ts`). Other pages stay on WebView by default (or declare `renderer: 'webview'` explicitly):
-
-```ts
-export default {
-  renderer: 'native' as const,
-  navigationStyle: 'custom',
-  disableScroll: true,
-};
-```
-
-If your build toggles the home page renderer via an environment variable, centralize the mapping in a helper shared by both the page config and the page entry:
-
-```ts
-// src/utils/renderer.ts
-export const isNovaHome = process.env.PANEL_RENDERER !== 'webview';
-
-export function getHomePageRendererConfig() {
-  return {
-    renderer: (isNovaHome ? 'native' : 'webview') as 'native' | 'webview',
-  };
-}
-```
-
-## Step 3: Wrap Each Page Entry with `SmartUIPage`
-
-Wrap every main-package and subpackage page that uses Smart UI (especially `DialogInstance`, `ToastInstance`, or `NotifyInstance`) with a static `SmartUIPage` boundary using the same `renderer` value:
+Wrap every main-package and subpackage page that uses Smart UI (especially `DialogInstance`, `ToastInstance`, or `NotifyInstance`) with a static `SmartUIPage` boundary reusing the page config's `renderer`:
 
 ```tsx
 import React from 'react';
-import { View } from '@ray-js/ray';
 import { SmartUIPage } from '@ray-js/smart-ui';
 import pageConfig from './index.config';
 
 export default function HomePage() {
   return (
     <SmartUIPage renderer={pageConfig.renderer}>
-      <View>
-        {/* Page content */}
-      </View>
+      <Home />
     </SmartUIPage>
   );
 }
@@ -149,7 +123,7 @@ export default withSmartUIPageBoundary({
 
 ### Mounting `Notify`
 
-`SmartUIPage` mounts the default `Dialog` and `Toast` hosts automatically. If a page calls `NotifyInstance`, mount `<Notify id="smart-notify" />` statically inside the same `SmartUIPage`:
+`SmartUIPage` mounts the default `Dialog` and `Toast` hosts automatically. If a page uses `NotifyInstance`, mount `<Notify id="smart-notify" />` statically inside the same `SmartUIPage`:
 
 ```tsx
 import { Notify, SmartUIPage } from '@ray-js/smart-ui';
@@ -160,7 +134,7 @@ import { Notify, SmartUIPage } from '@ray-js/smart-ui';
 </SmartUIPage>
 ```
 
-## Step 4: Keep Existing Component & Instance APIs
+## Step 3: Keep Existing Component & Instance APIs
 
 Import components and imperative instances from `@ray-js/smart-ui` as before. Implementations are selected automatically from the page's `SmartUIPage` Context:
 
@@ -178,9 +152,9 @@ import {
 
 - No per-component `renderMode` props or `/lynx/dist` imports are needed.
 - Pass `context` for async callbacks that must target the originating page.
-- Call `useSmartUIRenderer()` (`'native' | 'webview'`) when business logic needs to branch on the active renderer.
+- Call `useSmartUIRenderer()` (`'native' | 'webview'`) when business logic needs to check the active Smart UI renderer.
 
-## Step 5: Verify Host Registrations After Build
+## Step 4: Verify Host Registrations After Build
 
 After running `ray build --target tuya`, run `checkSmartUIHosts` to verify Dialog/Toast host registrations and renderer isolation across all pages. Pass `{ registration: 'page' }` when page-scoped registration is enabled:
 
@@ -198,19 +172,11 @@ You can also wire this check into your `package.json` build script:
 }
 ```
 
-## Nova Layout & Styling Notes
+## Smart UI Usage Notes
 
-- **Keep page-root direct children below 15**: Nova pages with 15 or more direct root children may drop elements. Wrap page content in a single `View` inside `SmartUIPage`; the built-in Dialog and Toast hosts share a single root container under Nova.
-- **Inline layout for buttons and tags**: Nova does not have WebView's inline flow layout. Wrap side-by-side `Button` or `Tag` groups in a flex container:
-  ```css
-  .actions {
-    display: flex;
-    flex-direction: row;
-    flex-wrap: wrap;
-  }
-  ```
-- **Keep dynamic text on one line**: `<View>Label {n}</View>` creates adjacent text nodes that Nova may stack vertically. Use a template string `<View>{`Label ${n}`}</View>` or a single `<Text>`.
-- **Scope Picker mask resets to WebView**: Android Nova treats `mask-image: none` as an empty mask, hiding Picker columns. Scope any global reset with `:not(.smart-lynx-picker-columns)`:
+- **`SmartUIPage` host nodes**: Under Nova, `SmartUIPage` groups the built-in `Dialog` and `Toast` hosts into a single container node (1 root child in total); an explicitly mounted `Notify` counts as an additional sibling node.
+- **Side-by-side `Button` and `Tag` components**: Wrap sibling `Button` or `Tag` elements in a container with `display: flex; flex-direction: row; flex-wrap: wrap;`.
+- **Scoping `Picker` / `DatetimePicker` mask resets**: If global styles reset `mask-image: none` on `.smart-picker__columns`, scope the selector with `:not(.smart-lynx-picker-columns)` so columns remain visible on Android Nova:
   ```css
   .smart-picker__columns:not(.smart-lynx-picker-columns) {
     -webkit-mask-image: none !important;
@@ -218,4 +184,4 @@ You can also wire this check into your `package.json` build script:
   }
   ```
 
-For full implementation details, edge cases, and device verification checklists, see the [WebView & Nova (Lynx) Integration Guide (Chinese)](../README-LYNX.md).
+For full dual-renderer implementation details and verification guidelines, see the [WebView & Nova (Lynx) Integration Guide (Chinese)](../README-LYNX.md).
