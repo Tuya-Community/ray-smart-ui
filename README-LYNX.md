@@ -2,7 +2,7 @@
 
 > 如需按步骤快速上手，请先阅读 [快速开始（Nova）](./docs/quickstart-nova.md)（[English](./docs/quickstart-nova.en.md)）。本文档提供完整的构建配置、布局差异与验收细节。
 
-本版本由 `@ray-js/smart-ui` 统一提供 React 接口、WebView / Nova（原 Lynx）分流、页面宿主和构建配置。底层 `@tuya/miniapp-smart-ui` 与 Slider 由包装层精确依赖，业务只安装包装层。
+本版本由 `@ray-js/smart-ui` 统一提供 React 接口、WebView / Nova 分流、页面宿主和构建配置。底层 `@tuya/miniapp-smart-ui` 与 Slider 由包装层精确依赖，业务只安装包装层。
 
 
 ## 同行排列按钮和标签

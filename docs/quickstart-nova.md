@@ -4,7 +4,7 @@ category: 开发指南
 
 # 快速开始（Nova）
 
-Nova（原内部代号 Lynx）是涂鸦小程序的原生渲染引擎。`@ray-js/smart-ui` 提供了页面级的 WebView / Nova 双渲染接入能力，业务可以按页面粒度渐进迁移到 Nova，同时保留原有组件与命令式 API 用法。
+Nova 是涂鸦小程序的原生渲染引擎。`@ray-js/smart-ui` 提供了页面级的 WebView / Nova 双渲染接入能力，业务可以按页面粒度渐进迁移到 Nova，同时保留原有组件与命令式 API 用法。
 
 ## 环境要求与安装
 

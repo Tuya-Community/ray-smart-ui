@@ -4,7 +4,7 @@ category: Guide
 
 # Quick Start (Nova)
 
-Nova (formerly codenamed Lynx) is Tuya MiniApp's native rendering engine. `@ray-js/smart-ui` provides page-scoped WebView/Nova dual rendering so you can migrate pages incrementally while keeping existing component and imperative APIs unchanged.
+Nova is Tuya MiniApp's native rendering engine. `@ray-js/smart-ui` provides page-scoped WebView/Nova dual rendering so you can migrate pages incrementally while keeping existing component and imperative APIs unchanged.
 
 ## Prerequisites & Installation
 
