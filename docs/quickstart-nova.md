@@ -42,7 +42,7 @@ const config: RayConfig = {
   // 保留项目原有的 resolveAlias、esbuildConfig 等配置
 };
 
-module.exports = withSmartUI(config, {
+export default withSmartUI(config, {
   registration: 'page',
 });
 ```
@@ -52,14 +52,14 @@ module.exports = withSmartUI(config, {
 ### 配置项说明
 
 - **`registration: 'page'`（推荐）**：默认混合模式（`registration: 'all'`）会在每个页面的 `usingComponents` 中同时注册 WebView 与 Nova 两套组件；开启 `registration: 'page'` 后，每个页面只注册与自身 `renderer` 对应的一套 Smart UI 组件。
-  - 前提：页面内所有 Smart UI 组件与该页 `renderer` 保持一致（不逐组件传相反的 `renderMode`，也不嵌套相反渲染器的 `SmartUIRendererContext`）。
+  - 前提：页面内所有 Smart UI 组件与该页 `renderer` 保持一致（不逐组件传相反的 `renderMode`，也不在页面内嵌套相反 `renderer` 的 `SmartUIPage`）。
   - 独立分包、功能页或 App 级默认 `renderer: 'native'` 的页面，如需按页裁剪，需在页面配置中显式声明 `renderer`。
 - **`renderer: 'mixed' | 'webview'`**：默认为 `'mixed'`。若项目需通过构建开关同时输出纯 WebView 包与 Nova 混合包，可按需切换：
 
 ```ts
 const isWebViewOnly = process.env.PANEL_RENDERER === 'webview';
 
-module.exports = withSmartUI(config, {
+export default withSmartUI(config, {
   renderer: isWebViewOnly ? 'webview' : 'mixed',
   registration: 'page',
 });
@@ -67,7 +67,7 @@ module.exports = withSmartUI(config, {
 
 ## 第二步：在页面入口包裹 `SmartUIPage`
 
-每个使用 Smart UI（尤其是 `DialogInstance`、`ToastInstance`、`NotifyInstance`）的主包和分包页面，在页面入口静态包裹一层 `SmartUIPage`，并复用页面配置中的 `renderer`：
+每个使用 Smart UI（尤其是 `DialogInstance`、`ToastInstance`、`NotifyInstance`）的主包和分包页面，在页面入口静态包裹一层 `SmartUIPage`，并复用页面配置中的 `renderer`（TypeScript 项目建议在 `index.config.ts` 中使用 `as const` 保留字面量类型）：
 
 ```tsx
 import React from 'react';
@@ -162,12 +162,12 @@ Ray 构建完成后，运行 `checkSmartUIHosts` 校验各页面的 Dialog/Toast
 node -e "const { checkSmartUIHosts } = require('@ray-js/smart-ui/config'); console.log('Checked pages:', checkSmartUIHosts('dist/tuya', { registration: 'page' }))"
 ```
 
-可将该检查接入 `package.json` 的 `build` 脚本作为构建门禁：
+也可以直接串进 `package.json` 的 `build` 脚本作为构建门禁：
 
 ```json
 {
   "scripts": {
-    "build": "ray build --target tuya && node scripts/check-smart-ui-hosts.cjs"
+    "build": "ray build --target tuya && node -e \"require('@ray-js/smart-ui/config').checkSmartUIHosts('dist/tuya', { registration: 'page' })\""
   }
 }
 ```
@@ -184,4 +184,4 @@ node -e "const { checkSmartUIHosts } = require('@ray-js/smart-ui/config'); conso
   }
   ```
 
-更多 Smart UI 双端实现细节与验证说明见 [WebView 与 Nova（Lynx）详细接入指南](../README-LYNX.md)。
+更多 Smart UI 双端实现细节与验证说明见 [WebView 与 Nova 详细接入指南](../README-LYNX.md)。

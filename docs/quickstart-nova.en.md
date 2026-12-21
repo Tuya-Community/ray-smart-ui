@@ -42,7 +42,7 @@ const config: RayConfig = {
   // Keep your existing resolveAlias, esbuildConfig, etc.
 };
 
-module.exports = withSmartUI(config, {
+export default withSmartUI(config, {
   registration: 'page',
 });
 ```
@@ -52,14 +52,14 @@ module.exports = withSmartUI(config, {
 ### Build Options
 
 - **`registration: 'page'` (recommended)**: By default (`registration: 'all'`), mixed builds register both WebView and Nova components in every page's `usingComponents`. Enabling `registration: 'page'` registers only the Smart UI set matching each page's `renderer`.
-  - Requirement: every Smart UI component on a page must follow that page's `renderer` (no per-component `renderMode` overrides or nested opposite `SmartUIRendererContext`).
+  - Requirement: every Smart UI component on a page must follow that page's `renderer` (no per-component `renderMode` overrides or nested `SmartUIPage` with the opposite `renderer`).
   - For independent subpackages, functional pages, or apps whose app-level default is `renderer: 'native'`, declare `renderer` explicitly on pages that should be trimmed.
 - **`renderer: 'mixed' | 'webview'`**: Defaults to `'mixed'`. If your project also builds a WebView-only bundle from the same codebase, toggle it via an environment variable:
 
 ```ts
 const isWebViewOnly = process.env.PANEL_RENDERER === 'webview';
 
-module.exports = withSmartUI(config, {
+export default withSmartUI(config, {
   renderer: isWebViewOnly ? 'webview' : 'mixed',
   registration: 'page',
 });
@@ -67,7 +67,7 @@ module.exports = withSmartUI(config, {
 
 ## Step 2: Wrap Each Page Entry with `SmartUIPage`
 
-Wrap every main-package and subpackage page that uses Smart UI (especially `DialogInstance`, `ToastInstance`, or `NotifyInstance`) with a static `SmartUIPage` boundary reusing the page config's `renderer`:
+Wrap every main-package and subpackage page that uses Smart UI (especially `DialogInstance`, `ToastInstance`, or `NotifyInstance`) with a static `SmartUIPage` boundary reusing the page config's `renderer` (in TypeScript, use `as const` in `index.config.ts` so `renderer` narrows to `'native' | 'webview'`):
 
 ```tsx
 import React from 'react';
@@ -162,12 +162,12 @@ After running `ray build --target tuya`, run `checkSmartUIHosts` to verify Dialo
 node -e "const { checkSmartUIHosts } = require('@ray-js/smart-ui/config'); console.log('Checked pages:', checkSmartUIHosts('dist/tuya', { registration: 'page' }))"
 ```
 
-You can also wire this check into your `package.json` build script:
+You can also chain this check directly into your `package.json` build script:
 
 ```json
 {
   "scripts": {
-    "build": "ray build --target tuya && node scripts/check-smart-ui-hosts.cjs"
+    "build": "ray build --target tuya && node -e \"require('@ray-js/smart-ui/config').checkSmartUIHosts('dist/tuya', { registration: 'page' })\""
   }
 }
 ```
@@ -184,4 +184,4 @@ You can also wire this check into your `package.json` build script:
   }
   ```
 
-For full dual-renderer implementation details and verification guidelines, see the [WebView & Nova (Lynx) Integration Guide (Chinese)](../README-LYNX.md).
+For full dual-renderer implementation details and verification guidelines, see the [WebView & Nova Integration Guide (Chinese)](../README-LYNX.md).
