@@ -1,5 +1,15 @@
 # 更新日志
 
+## v2.14.0 (2026-12-24)
+
+### Features ✨
+
+- 新增 Nova 渲染支持。通过 `withSmartUI` 和 `SmartUIPage` 接入页面级 WebView / Nova 双渲染，并按页面注册对应组件。现有 WebView 项目可沿用原有导入与配置。[PR #119](https://github.com/Tuya-Community/ray-smart-ui/pull/119) · [Nova 快速开始](https://github.com/Tuya-Community/ray-smart-ui/pull/120)
+
+### Bug Fixes 🐛
+
+- DatetimePicker 修复双列滚动时的高亮闪烁，并在月份变化使日期列重新定位后同步高亮，避免高亮卡在旧日期。[PR #260](https://github.com/Tuya-Community/miniapp-smart-ui/pull/260)
+
 ## v2.13.9 (2026-12-17)
 
 ### Bug Fixes 🐛

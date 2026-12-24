@@ -35,10 +35,10 @@ const withText = <View><Text>内容{n}</Text></View>;
 ## 安装
 
 ```bash
-yarn add --exact @ray-js/smart-ui@2.14.0-beta-1
+yarn add --exact @ray-js/smart-ui@2.14.0
 ```
 
-当前版本（`2.14.0-beta-1`）精确依赖已发布的 `@tuya/miniapp-smart-ui@2.14.0-beta-0` 和 `@ray-js/components-ty-slider@1.0.0`。
+Ray Smart UI `2.14.0` 依赖 `@tuya/miniapp-smart-ui@^2.14.0` 和 `@ray-js/components-ty-slider@1.0.0`。
 
 本地联调时，可以用匹配的底层组件包构建 Ray 包，再用 `npm pack --ignore-scripts` 生成 tgz。业务可通过 `yarn add --exact file:vendor/<实际文件名>.tgz` 安装归档，构建只需能解析包装层声明的依赖。
 

@@ -10,22 +10,22 @@ This guide covers integrating and using `@ray-js/smart-ui` in Ray MiniApps with 
 
 ## Prerequisites & Installation
 
-- `@ray-js/smart-ui`: `2.14.0-beta-1` or later
+- `@ray-js/smart-ui`: `2.14.0` or later
 - `@ray-js/ray` and `@ray-js/cli`: `1.7.83` or later (WebView-only projects remain supported from `1.7.58+`)
 
 ```bash
 # Recommended: install with yarn
-yarn add --exact @ray-js/smart-ui@2.14.0-beta-1
+yarn add --exact @ray-js/smart-ui@2.14.0
 ```
 
-`@ray-js/smart-ui` pins exact versions of `@tuya/miniapp-smart-ui` and `@ray-js/components-ty-slider`. Your app only needs to install `@ray-js/smart-ui`.
+Ray Smart UI declares `@tuya/miniapp-smart-ui@^2.14.0` and `@ray-js/components-ty-slider@1.0.0` as dependencies. Your app only needs to install `@ray-js/smart-ui`.
 
 If any third-party SDK indirectly depends on `@ray-js/smart-ui`, unify the version via `resolutions` in `package.json` to avoid duplicate React Context instances:
 
 ```json
 {
   "resolutions": {
-    "@ray-js/smart-ui": "2.14.0-beta-1"
+    "@ray-js/smart-ui": "2.14.0"
   }
 }
 ```

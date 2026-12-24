@@ -10,22 +10,22 @@ category: 开发指南
 
 ## 版本要求与安装
 
-- `@ray-js/smart-ui`：`2.14.0-beta-1` 及以上
+- `@ray-js/smart-ui`：`2.14.0` 及以上
 - `@ray-js/ray`、`@ray-js/cli`：`1.7.83` 及以上（纯 WebView 项目继续支持 `1.7.58+`）
 
 ```bash
 # 推荐使用 yarn 安装
-yarn add --exact @ray-js/smart-ui@2.14.0-beta-1
+yarn add --exact @ray-js/smart-ui@2.14.0
 ```
 
-底层 `@tuya/miniapp-smart-ui` 与 `@ray-js/components-ty-slider` 已由 `@ray-js/smart-ui` 精确锁定，业务项目只需安装 `@ray-js/smart-ui`，无需重复声明底层依赖。
+Ray Smart UI 声明了 `@tuya/miniapp-smart-ui@^2.14.0` 和 `@ray-js/components-ty-slider@1.0.0`。业务项目只需安装 `@ray-js/smart-ui`。
 
 如果项目中有第三方 SDK 间接依赖 `@ray-js/smart-ui`，请在 `package.json` 的 `resolutions` 中统一 `@ray-js/smart-ui` 版本，避免打包出两份 React Context：
 
 ```json
 {
   "resolutions": {
-    "@ray-js/smart-ui": "2.14.0-beta-1"
+    "@ray-js/smart-ui": "2.14.0"
   }
 }
 ```
