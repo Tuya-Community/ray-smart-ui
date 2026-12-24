@@ -305,7 +305,8 @@ export default {
     reuseUnitHour: 'h',
     reuseUnitMinute: 'min',
     autoResetOn: 'A · autoReset defaults to true: the column resets to index 0 after switching',
-    autoResetOff: 'B · autoReset = false: each column is positioned by its own activeIndex after switching',
+    autoResetOff:
+      'B · autoReset = false: each column is positioned by its own activeIndex after switching',
     notificationPopupNoTitle: 'Notification Popup (No Title)',
     promptPopup: 'Prompt Popup',
     popupNotification: 'Popup Notification',
@@ -445,6 +446,8 @@ export default {
     customButtonText: 'Custom Button Text',
     customDateRange: 'Custom Date Range',
     modifyInputContent: 'Modify Input Content',
+    fieldModifyInputTip:
+      'This example replaces input with "test" + the last character. Clearing leaves it empty. Basic inputs are independent.',
     customCalendar: 'Custom Calendar',
     quickSelect: 'Quick Select',
     selectDateRange: 'Select Date Range',
@@ -1065,6 +1068,8 @@ export default {
     customButtonText: '自定义按钮文字',
     customDateRange: '自定义日期范围',
     modifyInputContent: '修改输入框内容',
+    fieldModifyInputTip:
+      '本示例会将输入替换为 test + 最后一个字符，清空时保持为空；上方基础输入框相互独立。',
     customCalendar: '自定义日历',
     quickSelect: '快捷选择',
     selectDateRange: '选择日期区间',

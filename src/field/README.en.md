@@ -28,8 +28,7 @@ export default function Demo() {
   const [value, setValue] = React.useState('');
   const [value2, setValue2] = React.useState('');
   const onChange = event => {
-    // event.detail is the current input value
-    console.log(event.detail);
+    setValue(event.detail);
   };
   const onChange2 = event => {
     setValue2(event.detail);
@@ -38,7 +37,7 @@ export default function Demo() {
     <CellGroup>
       <Field value={value} label="Title" placeholder="Please enter" onChange={onChange} />
       <Field
-        value={value}
+        value={value2}
         label="Title"
         placeholder="Please enter"
         hiddenLabel
@@ -53,22 +52,29 @@ export default function Demo() {
 
 `extraEventParams` enables event enhancement mode, which provides an additional `callback` method in the `onInput` and `onChange` events. You can forcibly modify the content of the input box by passing the value to be changed into the `callback` method.
 
+This example replaces non-empty input with `test + the last character` and leaves cleared input empty. Its independent state does not affect the basic inputs.
+
 ```jsx
 import { Field, CellGroup } from '@ray-js/smart-ui';
 import React from 'react';
 
 export default function Demo() {
-  const [value, setValue] = React.useState('');
+  const [modifiedValue, setModifiedValue] = React.useState('');
   const onChange = event => {
-    console.log(event, '--event');
-    const { value } = event.detail;
-    const showValue = `test${value.slice(-1)[0]}`;
+    const inputValue = event.detail.value;
+    const showValue = inputValue ? `test${inputValue.slice(-1)}` : '';
     event.detail.callback({ value: showValue });
-    setValue(showValue);
+    setModifiedValue(showValue);
   };
   return (
     <CellGroup>
-      <Field value={value} label="title" placeholder="Please enter" onChange={onChange} />
+      <Field
+        value={modifiedValue}
+        extraEventParams
+        label="Title"
+        placeholder="Please enter"
+        onChange={onChange}
+      />
     </CellGroup>
   );
 }

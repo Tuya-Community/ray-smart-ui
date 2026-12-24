@@ -1,5 +1,15 @@
 # Changelog
 
+## v2.14.0 (2026-12-24)
+
+### Features ✨
+
+- Add Nova rendering support. Use `withSmartUI` and `SmartUIPage` to register the components for each page's WebView or Nova renderer. Existing WebView projects can keep their current imports and configuration. [PR #119](https://github.com/Tuya-Community/ray-smart-ui/pull/119) · [Nova quick start](https://github.com/Tuya-Community/ray-smart-ui/pull/120)
+
+### Bug Fixes 🐛
+
+- Fix DatetimePicker highlight flicker during simultaneous scrolling. Synchronize the day highlight when a month change repositions the day column so it does not stay on a stale date. [PR #260](https://github.com/Tuya-Community/miniapp-smart-ui/pull/260)
+
 ## v2.13.9 (2026-12-17)
 
 ### Bug Fixes 🐛

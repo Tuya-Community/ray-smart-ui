@@ -1,3 +1,11 @@
+# v2.14.0
+
+发布计划（计划正式发布日期：2026.12.24）
+
+- [x] 新增 Nova 渲染支持，提供独立组件产物及配套 Ray 接入能力，保持现有 WebView 入口和组件行为不变（[PR #252](https://github.com/Tuya-Community/miniapp-smart-ui/pull/252)）。
+
+- [x] datetime-picker：修复同时滚动前两列时选中样式闪烁的遗留问题，以及快速交替滚动月、日列后高亮卡在旧日期的问题（[PR #260](https://github.com/Tuya-Community/miniapp-smart-ui/pull/260)）。
+
 # v2.13.9
 
 发布计划（计划正式发布日期：2026.12.17）
