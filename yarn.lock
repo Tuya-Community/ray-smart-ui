@@ -3013,10 +3013,10 @@
   resolved "https://registry.yarnpkg.com/@tuya-miniapp/icons/-/icons-2.3.0.tgz#e2f5a7df056b3de406451c1939ac8da7afc53392"
   integrity sha512-mplKNn6++goSlk5g2QHrtF/jXPf2cZIHbTVO8WWblfUBaUaYV7VRpLI24J9qMxJMufE6Wey/DnCAoDQABiA4YQ==
 
-"@tuya/miniapp-smart-ui@2.14.1-beta-1":
-  version "2.14.1-beta-1"
-  resolved "https://registry.yarnpkg.com/@tuya/miniapp-smart-ui/-/miniapp-smart-ui-2.14.1-beta-1.tgz#455f5fd68676ccfa3bc761eff1098f03454855a6"
-  integrity sha512-vgtftr1rJD9Mlabbm4Gyv5p4SqAxRGyRWQIo/1p+xJbUhW2o9Oa7KYDFnG1G0P5XpPVG5WuvDrfnR93O47QG1Q==
+"@tuya/miniapp-smart-ui@2.14.1-beta-2":
+  version "2.14.1-beta-2"
+  resolved "https://registry.yarnpkg.com/@tuya/miniapp-smart-ui/-/miniapp-smart-ui-2.14.1-beta-2.tgz#09b666b64a21e86143e52408299cfb9966187589"
+  integrity sha512-ch7Vw0mNhhSgJYf/vDRN+aDaHqFCHY+0PC38cfvydUni5LxRhRXrevFOtyfPEchXQRr5HtotaOBWaRxl55XhAA==
   dependencies:
     "@ray-core/event-propagation" "^0.4.13"
     "@ray-js/components-ty-slider" "^0.3.9"
