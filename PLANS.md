@@ -3,6 +3,8 @@
 发布计划（正式发布日期待定）
 
 - [x] picker：修复滚动结束后 `change` 偶尔读到旧选中值的问题，确保倒计时等多列联动场景使用最新选中值更新下一列。
+- [x] picker：修复交替滚动多列时，前一列的选中高亮反复闪烁的问题。滚轮位置、选项文字和高亮使用同一渲染帧（[PR #267](https://github.com/Tuya-Community/miniapp-smart-ui/pull/267)）。
+- [x] iPhone Duo：缓存机型判断，减少重复读取同步系统信息。折叠或旋转时继续实时测量布局（[PR #268](https://github.com/Tuya-Community/miniapp-smart-ui/pull/268)）。
 
 # v2.14.0
 
