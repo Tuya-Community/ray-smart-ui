@@ -1,5 +1,15 @@
 # Changelog
 
+## v2.14.1 (2026-12-29)
+
+### Bug Fixes 🐛
+
+- Initialize DatetimePicker wheel options and the selected position in the same update to reduce how long empty columns are visible when opening a popup. [PR #266](https://github.com/Tuya-Community/miniapp-smart-ui/pull/266)
+- Preserve Picker `onChange` timing and report the latest selection on Android so linked columns, such as countdown minutes, update correctly. [PR #265](https://github.com/Tuya-Community/miniapp-smart-ui/pull/265)
+- Fix Picker highlight flicker in the previous wheel when scrolling across columns. [PR #267](https://github.com/Tuya-Community/miniapp-smart-ui/pull/267)
+- Fix the Picker highlight remaining on the previous option when a controlled value moves the wheel to a new option. [PR #269](https://github.com/Tuya-Community/miniapp-smart-ui/pull/269)
+- Cache iPhone Duo model detection to reduce repeated synchronous system information calls. Continue to measure the layout when folding or rotating. [PR #268](https://github.com/Tuya-Community/miniapp-smart-ui/pull/268)
+
 ## v2.14.0 (2026-12-24)
 
 ### Features ✨

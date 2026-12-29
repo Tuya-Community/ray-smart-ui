@@ -1,11 +1,12 @@
-# v2.14.1（未发布）
+# v2.14.1
 
-发布计划（正式发布日期待定）
+发布计划（计划正式发布日期：2026.12.29）
 
-- [x] picker：修复滚动结束后 `change` 偶尔读到旧选中值的问题，确保倒计时等多列联动场景使用最新选中值更新下一列。
-- [x] picker：修复交替滚动多列时，前一列的选中高亮反复闪烁的问题。滚轮位置、选项文字和高亮使用同一渲染帧（[PR #267](https://github.com/Tuya-Community/miniapp-smart-ui/pull/267)）。
-- [x] iPhone Duo：缓存机型判断，减少重复读取同步系统信息。折叠或旋转时继续实时测量布局（[PR #268](https://github.com/Tuya-Community/miniapp-smart-ui/pull/268)）。
-- [x] datetime-picker：首次渲染时在同一次更新中提交滚轮选项和选中位置，减少打开弹窗时空列的等待时间（[PR #266](https://github.com/Tuya-Community/miniapp-smart-ui/pull/266)）。
+- [x] datetime-picker：首次渲染时同步更新滚轮选项和选中位置，减少打开弹窗时空列的等待时间（[PR #266](https://github.com/Tuya-Community/miniapp-smart-ui/pull/266)）。
+- [x] picker：保持 `change` 原有触发时机，修复安卓上回调偶尔读到旧选中值，导致倒计时分钟列联动错误的问题（[PR #265](https://github.com/Tuya-Community/miniapp-smart-ui/pull/265)）。
+- [x] picker：修复交替滚动多列时，前一列的选中高亮反复闪烁的问题（[PR #267](https://github.com/Tuya-Community/miniapp-smart-ui/pull/267)）。
+- [x] picker：修复外部更新受控值后，滚轮已定位到新选项但高亮仍停留在旧选项的问题（[PR #269](https://github.com/Tuya-Community/miniapp-smart-ui/pull/269)）。
+- [x] iPhone Duo：缓存机型判断，减少重复读取同步系统信息。折叠和旋转时仍实时测量布局（[PR #268](https://github.com/Tuya-Community/miniapp-smart-ui/pull/268)）。
 
 # v2.14.0
 

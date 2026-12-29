@@ -1,5 +1,15 @@
 # 更新日志
 
+## v2.14.1 (2026-12-29)
+
+### Bug Fixes 🐛
+
+- DatetimePicker 首次渲染时同步更新滚轮选项和选中位置，减少弹窗打开时空列的等待时间。 [PR #266](https://github.com/Tuya-Community/miniapp-smart-ui/pull/266)
+- Picker 保持 `onChange` 的原有触发时机，修复安卓上回调偶尔读到旧选中值，导致倒计时分钟列联动错误的问题。 [PR #265](https://github.com/Tuya-Community/miniapp-smart-ui/pull/265)
+- Picker 修复交替滚动多列时前一列的选中高亮反复闪烁问题。 [PR #267](https://github.com/Tuya-Community/miniapp-smart-ui/pull/267)
+- Picker 修复受控值更新后，滚轮已定位到新选项但高亮仍停留在旧选项的问题。 [PR #269](https://github.com/Tuya-Community/miniapp-smart-ui/pull/269)
+- iPhone Duo 缓存机型判断以减少同步系统信息读取，折叠和旋转时仍实时测量布局。 [PR #268](https://github.com/Tuya-Community/miniapp-smart-ui/pull/268)
+
 ## v2.14.0 (2026-12-24)
 
 ### Features ✨
