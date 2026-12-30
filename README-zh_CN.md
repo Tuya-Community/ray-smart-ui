@@ -6,7 +6,7 @@
 
 ## WebView 与 Nova
 
-页面级双渲染接入请先阅读 [快速开始（Nova）](./docs/quickstart-nova.md)，完整构建配置、布局差异与验证细节见 [WebView 与 Nova 接入指南](./README-LYNX.md)。
+页面级双渲染接入请先阅读 [快速开始（Nova）](./docs/quickstart-nova.md)，完整构建配置、布局差异与验证细节见 [WebView 与 Nova 接入指南](https://github.com/Tuya-Community/ray-smart-ui/blob/release/2.x/README-NOVA.md)。
 
 
 ## 介绍

@@ -184,4 +184,4 @@ node -e "const { checkSmartUIHosts } = require('@ray-js/smart-ui/config'); conso
   }
   ```
 
-更多 Smart UI 双端实现细节与验证说明见 [WebView 与 Nova 详细接入指南](../README-LYNX.md)。
+更多 Smart UI 双端实现细节与验证说明见 [WebView 与 Nova 详细接入指南](../README-NOVA.md)。

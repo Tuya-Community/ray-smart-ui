@@ -184,4 +184,4 @@ You can also chain this check directly into your `package.json` build script:
   }
   ```
 
-For full dual-renderer implementation details and verification guidelines, see the [WebView & Nova Integration Guide (Chinese)](../README-LYNX.md).
+For full dual-renderer implementation details and verification guidelines, see the [WebView & Nova Integration Guide (Chinese)](../README-NOVA.md).

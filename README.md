@@ -6,7 +6,7 @@ English | [简体中文](./README-zh_CN.md)
 
 ## WebView and Nova
 
-For page-scoped WebView/Nova rendering, start with [Quick Start (Nova)](./docs/quickstart-nova.en.md). For full build configuration, layout differences, and verification details, see the [WebView & Nova Integration Guide (Chinese)](./README-LYNX.md).
+For page-scoped WebView/Nova rendering, start with [Quick Start (Nova)](./docs/quickstart-nova.en.md). For full build configuration, layout differences, and verification details, see the [WebView & Nova Integration Guide (Chinese)](https://github.com/Tuya-Community/ray-smart-ui/blob/release/2.x/README-NOVA.md).
 
 
 ## Introduction
