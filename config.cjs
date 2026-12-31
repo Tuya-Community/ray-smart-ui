@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const SmartUIAutoImport = require('./lib/auto-import').default;
 
 function namedImportsPlugin(entryRoot) {
-  const groups = require('./components.json');
+  const groups = require('./component-entries.json');
   const entries = new Map(groups.flatMap(group => group.names.map(name => [name, group.dir])));
   const escaped = entryRoot.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const rootImport = /^@ray-js\/smart-ui(?:\/(?:es|lib)(?:\/index(?:\.js)?)?)?$/;

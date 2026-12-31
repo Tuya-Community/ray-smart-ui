@@ -92,7 +92,7 @@ writeEntries(groups, slotReaders);
 for (const branch of ['webview', 'lynx']) {
   write(path.join(root, branch, 'package.json'), JSON.stringify({ main: 'lib/index.js', module: 'es/index.js', types: 'es/index.d.ts', sideEffects: false }));
 }
-write(path.join(root, 'components.json'), JSON.stringify(groups, null, 2) + '\n');
+write(path.join(root, 'component-entries.json'), JSON.stringify(groups, null, 2) + '\n');
 console.log(`Smart UI: generated ${groups.length} public entry groups, shared page context, and isolated WebView/Lynx trees`);
 
 const pageSource = ts.createSourceFile('page.tsx', fs.readFileSync(path.join(root, 'src/smart-ui-page/index.tsx'), 'utf8'), ts.ScriptTarget.Latest, true);

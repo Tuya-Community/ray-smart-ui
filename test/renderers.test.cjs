@@ -180,7 +180,7 @@ test('real esbuild keeps named imports narrow and WebView output excludes native
   } finally { fs.rmSync(temp, { recursive: true, force: true }); }
 });
 test('public entry inventory and auto-import aliases are complete in ESM and CommonJS', () => {
-  const groups = require('../components.json');
+  const groups = require('../component-entries.json');
   for (const kind of ['es', 'lib']) for (const group of groups) {
     assert.ok(fs.existsSync(path.join(root, kind, group.dir, 'index.js')));
     assert.ok(fs.existsSync(path.join(root, kind, group.dir, 'index.d.ts')));

@@ -71,7 +71,7 @@
     "lynx",
     "config.cjs",
     "config.d.ts",
-    "components.json",
+    "component-entries.json",
     "README-LYNX.md",
     "page-hosts.json"
   ],

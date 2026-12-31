@@ -4,10 +4,10 @@ const path = require('node:path');
 const { satisfies } = require('semver');
 const root = path.resolve(__dirname, '..');
 function verifyPackage() {
-  for (const name of ['config.cjs', 'config.d.ts', 'components.json', 'page-hosts.json', 'README-LYNX.md']) {
+  for (const name of ['config.cjs', 'config.d.ts', 'component-entries.json', 'page-hosts.json', 'README-LYNX.md']) {
     assert.ok(fs.existsSync(path.join(root, name)), `Missing published entry: ${name}; run yarn build`);
   }
-  const groups = require('../components.json');
+  const groups = require('../component-entries.json');
   assert.ok(groups.length > 50, 'Incomplete public component inventory');
   for (const branch of ['webview', 'mixed']) {
     for (const dir of ['', ...groups.map(group => group.dir)]) {
